@@ -1100,7 +1100,14 @@ a:focus-visible {
                 <button type="button" class="btn ghost" id="igCopyCaptionBtn">
                     📋 Copy Caption
                 </button>
+<button type="button"
+    class="btn"
+    id="igShareBtn"
+    style="background:linear-gradient(135deg,#833AB4,#E1306C,#F77737);color:white;border:none;">
 
+    📲 Share to Instagram
+
+</button>
             </div>
 
             <p id="igPosterStatus" role="status"></p>
@@ -1855,6 +1862,80 @@ async function copyInstagramCaption() {
 
 document.getElementById('igCopyCaptionBtn')
     .addEventListener('click', copyInstagramCaption);
+  // ===== INSTAGRAM DIRECT SHARE =====
+
+async function shareInstagramPoster() {
+
+    const canvas = document.getElementById('igPosterCanvas');
+    const caption = document.getElementById('igPosterCaption').value;
+    const status = document.getElementById('igPosterStatus');
+    const downloadBtn = document.getElementById('igDownloadBtn');
+
+    if (!igSelectedProduct || downloadBtn.disabled) {
+
+        status.textContent = 'Please generate a valid poster first.';
+        return;
+
+    }
+
+    try {
+
+        const blob = await new Promise(resolve => {
+            canvas.toBlob(resolve, 'image/png');
+        });
+
+        if (!blob) {
+            throw new Error('Poster generation failed.');
+        }
+
+        const file = new File(
+            [blob],
+            'velmora-instagram-post.png',
+            { type: 'image/png' }
+        );
+
+        const shareData = {
+            files: [file]
+        };
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare(shareData)
+        ) {
+
+            await navigator.share(shareData);
+
+            status.textContent =
+                'Sharing completed. Paste your caption in Instagram.';
+
+        } else {
+
+            status.textContent =
+                'Direct sharing unavailable. Download the poster and upload it to Instagram.';
+
+        }
+
+    } catch (error) {
+
+        if (error.name === 'AbortError') {
+
+            status.textContent = 'Sharing cancelled.';
+
+        } else {
+
+            console.error('Instagram share error:', error);
+
+            status.textContent =
+                'Sharing unavailable. Please use Download PNG.';
+
+        }
+
+    }
+}
+
+document.getElementById('igShareBtn')
+    .addEventListener('click', shareInstagramPoster);
   // ===== INSTAGRAM POSTER DOWNLOAD =====
 
 function downloadInstagramPoster() {
