@@ -920,6 +920,106 @@ a:focus-visible {
     accent-color: #6C3BFF;
     cursor: pointer;
 }
+  /* ===== VELMORA INSTAGRAM POST GENERATOR ===== */
+
+.ig-post-dialog {
+    width: min(850px, 90vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid #E5DFFF;
+    border-radius: 22px;
+    background: #FFFFFF;
+    color: #241757;
+    box-shadow: 0 20px 70px rgba(36,23,87,.25);
+}
+
+.ig-post-dialog::backdrop {
+    background: rgba(20,10,40,.75);
+}
+
+.ig-post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.ig-post-header h2 {
+    margin: 0;
+    color: #6C3BFF;
+}
+
+.ig-post-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.ig-post-preview {
+    padding: 12px;
+    background: #F0EAFF;
+    border-radius: 16px;
+}
+
+.ig-post-preview canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #FFFFFF;
+    border-radius: 12px;
+}
+
+.ig-post-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ig-post-controls label {
+    font-weight: 700;
+}
+
+.ig-post-controls input,
+.ig-post-controls select,
+.ig-post-controls textarea {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #DDD4FA;
+    border-radius: 10px;
+}
+
+.ig-post-controls textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.ig-post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ig-close-btn {
+    background: #EEE7FF;
+    color: #6C3BFF;
+    border: none;
+    padding: 10px 16px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@media(max-width:700px) {
+    .ig-post-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ig-post-dialog {
+        padding: 15px;
+    }
+}
 </style>
 <link rel="icon" type="image/jpeg" href="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 </head><body>
@@ -933,6 +1033,83 @@ a:focus-visible {
  <nav id="nav"><a href="#/">Home</a><div class="menu" id="dm"><button id="dmb" aria-haspopup="true">Departments ▾</button><div class="dd" id="dd"></div></div><a href="#/deals">Today's Deals</a><a href="#/trending">Trending</a></nav>
 </div></header>
 <main id="app" class="wrap" aria-live="polite"></main>
+  <!-- VELMORA INSTAGRAM POST GENERATOR -->
+
+<dialog id="igPostDialog" class="ig-post-dialog">
+
+    <div class="ig-post-header">
+        <h2>📸 Instagram Post Generator</h2>
+
+        <button type="button"
+                class="ig-close-btn"
+                onclick="document.getElementById('igPostDialog').close()">
+            ✕ Close
+        </button>
+    </div>
+
+    <div class="ig-post-layout">
+
+        <div class="ig-post-preview">
+            <canvas id="igPosterCanvas"
+                    width="1080"
+                    height="1080">
+            </canvas>
+        </div>
+
+        <div class="ig-post-controls">
+
+            <label for="igPosterFormat">Poster Size</label>
+
+            <select id="igPosterFormat">
+                <option value="square">Square - 1080 × 1080</option>
+                <option value="portrait">Portrait - 1080 × 1350</option>
+                <option value="story">Story - 1080 × 1920</option>
+            </select>
+
+            <label for="igPosterTemplate">Poster Template</label>
+
+            <select id="igPosterTemplate">
+                <option value="purple">Velmora Purple</option>
+                <option value="orange">Orange Sale</option>
+                <option value="dark">Premium Dark</option>
+            </select>
+
+            <label for="igPosterHeadline">Poster Headline</label>
+
+            <input id="igPosterHeadline"
+                   type="text"
+                   maxlength="50"
+                   value="TODAY'S BEST DEAL">
+
+            <label for="igPosterCaption">Instagram Caption</label>
+
+            <textarea id="igPosterCaption"
+                      placeholder="Automatically generated caption...">
+            </textarea>
+
+            <div class="ig-post-actions">
+
+                <button type="button" class="btn" id="igGenerateBtn">
+                    🔄 Generate Poster
+                </button>
+
+                <button type="button" class="btn" id="igDownloadBtn">
+                    ⬇ Download PNG
+                </button>
+
+                <button type="button" class="btn ghost" id="igCopyCaptionBtn">
+                    📋 Copy Caption
+                </button>
+
+            </div>
+
+            <p id="igPosterStatus" role="status"></p>
+
+        </div>
+
+    </div>
+
+</dialog>
 <footer><div class="wrap"><p><a href="#/page/about">About Us</a><a href="#/page/contact">Contact</a><a href="#/page/privacy">Privacy Policy</a><a href="#/page/terms">Terms and Conditions</a><a href="#/page/disclosure">Affiliate Disclosure</a><a id="ig" target="_blank" rel="noopener noreferrer">Instagram</a>
 <a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1197,6 +1374,583 @@ async function load() {
   return true;
 }
 const pub=()=>P.filter(p=>p.published);
+  // ===== VELMORA INSTAGRAM POST GENERATOR =====
+
+let igSelectedProduct = null;
+// ===== INSTAGRAM POSTER DESIGN ENGINE =====
+
+let igRenderVersion = 0;
+
+function igLoadImage(url) {
+    return new Promise(resolve => {
+
+        if (!url) {
+            resolve(null);
+            return;
+        }
+
+        const img = new Image();
+
+        img.crossOrigin = 'anonymous';
+
+        const timer = setTimeout(() => resolve(null), 8000);
+
+        img.onload = () => {
+            clearTimeout(timer);
+            resolve(img);
+        };
+
+        img.onerror = () => {
+            clearTimeout(timer);
+            resolve(null);
+        };
+
+        img.src = url;
+    });
+}
+
+function igDrawImage(ctx, img, x, y, w, h) {
+
+    const scale = Math.min(
+        w / img.width,
+        h / img.height
+    );
+
+    const width = img.width * scale;
+    const height = img.height * scale;
+
+    ctx.drawImage(
+        img,
+        x + (w - width) / 2,
+        y + (h - height) / 2,
+        width,
+        height
+    );
+}
+
+function igWrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+
+    let remaining = String(text || '').trim();
+
+    for (let i = 0; i < maxLines && remaining; i++) {
+
+        let end = remaining.length;
+
+        while (
+            end > 1 &&
+            ctx.measureText(
+                remaining.slice(0, end) +
+                (i === maxLines - 1 && end < remaining.length ? '…' : '')
+            ).width > maxWidth
+        ) {
+            end--;
+        }
+
+        if (end < remaining.length && i < maxLines - 1) {
+            const space = remaining.lastIndexOf(' ', end);
+            if (space > 0) end = space;
+        }
+
+        let line = remaining.slice(0, end).trim();
+
+        if (i === maxLines - 1 && end < remaining.length) {
+            line += '…';
+        }
+
+        ctx.fillText(line, x, y + i * lineHeight);
+
+        remaining = remaining.slice(end).trim();
+    }
+}
+
+async function generateInstagramPoster() {
+
+    const p = igSelectedProduct;
+
+    if (!p) return;
+
+    const version = ++igRenderVersion;
+
+    const canvas = document.getElementById('igPosterCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const format = document.getElementById('igPosterFormat').value;
+    const template = document.getElementById('igPosterTemplate').value;
+    const headline = document.getElementById('igPosterHeadline').value;
+    const status = document.getElementById('igPosterStatus');
+
+    const downloadBtn = document.getElementById('igDownloadBtn');
+
+    downloadBtn.disabled = true;
+
+    const sizes = {
+        square: 1080,
+        portrait: 1350,
+        story: 1920
+    };
+
+    canvas.width = 1080;
+    canvas.height = sizes[format] || 1080;
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const themes = {
+        purple: {
+            start: '#6C3BFF',
+            end: '#241757',
+            accent: '#FF8A00'
+        },
+        orange: {
+            start: '#FF8A00',
+            end: '#A83D00',
+            accent: '#241757'
+        },
+        dark: {
+            start: '#242424',
+            end: '#090909',
+            accent: '#D4AF37'
+        }
+    };
+
+    const theme = themes[template] || themes.purple;
+
+    status.textContent = 'Generating poster...';
+
+    const logoUrl = document.querySelector('.logo img')?.src;
+
+    const [productImage, logoImage] = await Promise.all([
+        igLoadImage(p.image),
+        igLoadImage(logoUrl)
+    ]);
+
+    if (version !== igRenderVersion) return;
+
+    // Background
+
+    const gradient = ctx.createLinearGradient(0, 0, W, H);
+
+    gradient.addColorStop(0, theme.start);
+    gradient.addColorStop(1, theme.end);
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, W, H);
+
+    // Decorative circles
+
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+
+    ctx.beginPath();
+    ctx.arc(1000, 100, 260, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(50, H - 80, 280, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brand logo
+
+    if (logoImage) {
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(55, 45, 100, 100);
+
+        igDrawImage(ctx, logoImage, 65, 55, 80, 80);
+    }
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 54px Arial';
+
+    ctx.fillText('VELMORA', 180, 110);
+
+    ctx.font = '26px Arial';
+    ctx.fillText('SHOP SMART', 182, 143);
+
+    // Poster headline
+
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 44px Arial';
+
+    igWrapText(ctx, headline, W / 2, 205, 950, 48, 2);
+
+    // Product image container
+
+    const imageY = 280;
+    const imageH = H - 800;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(70, imageY, 940, imageH);
+
+    if (productImage) {
+
+        igDrawImage(
+            ctx,
+            productImage,
+            100,
+            imageY + 20,
+            880,
+            imageH - 40
+        );
+
+    } else {
+
+        ctx.fillStyle = '#70688F';
+        ctx.font = 'bold 36px Arial';
+
+        ctx.fillText(
+            'Product image unavailable',
+            W / 2,
+            imageY + imageH / 2
+        );
+    }
+
+    // Verified discount badge
+
+    if (verified(p)) {
+
+        ctx.fillStyle = theme.accent;
+        ctx.fillRect(740, imageY + 20, 250, 80);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 40px Arial';
+
+        ctx.fillText(
+            pct(p) + '% OFF',
+            865,
+            imageY + 73
+        );
+    }
+
+    // Product name
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 46px Arial';
+
+    igWrapText(
+        ctx,
+        p.name,
+        W / 2,
+        H - 460,
+        940,
+        52,
+        3
+    );
+
+    // Original price
+
+    if (verified(p)) {
+
+        ctx.font = '36px Arial';
+        ctx.fillStyle = '#DDDDDD';
+
+        const oldPrice = inr(p.original_price);
+
+        ctx.fillText(oldPrice, W / 2, H - 275);
+
+        const oldWidth = ctx.measureText(oldPrice).width;
+
+        ctx.strokeStyle = '#DDDDDD';
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - oldWidth / 2, H - 287);
+        ctx.lineTo(W / 2 + oldWidth / 2, H - 287);
+        ctx.stroke();
+    }
+
+    // Current price
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 86px Arial';
+
+    ctx.fillText(inr(p.price), W / 2, H - 185);
+
+    // Retailer
+
+    ctx.font = '30px Arial';
+
+    igWrapText(
+        ctx,
+        'Available on ' + (p.retailer || 'retailer website'),
+        W / 2,
+        H - 140,
+        940,
+        32,
+        1
+    );
+
+    // Footer
+
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(0, H - 110, W, 110);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 34px Arial';
+
+    ctx.fillText(
+        'velmorashop.vercel.app',
+        W / 2,
+        H - 65
+    );
+
+    ctx.font = '22px Arial';
+
+    ctx.fillText(
+        'Affiliate promotion • Prices may change',
+        W / 2,
+        H - 25
+    );
+
+    downloadBtn.disabled = !productImage;
+
+    status.textContent = productImage
+        ? 'Poster generated successfully!'
+        : 'Product image unavailable or blocked by CORS.';
+
+}
+function openInstagramPost(productId) {
+
+    const product = P.find(
+        p => String(p.id) === String(productId)
+    );
+
+    if (!product) {
+        alert('Product not found.');
+        return;
+    }
+
+    igSelectedProduct = product;
+
+    document.getElementById('igPosterFormat').value = 'square';
+
+    document.getElementById('igPosterTemplate').value = 'purple';
+
+    document.getElementById('igPosterHeadline').value =
+        "TODAY'S BEST DEAL";
+
+    document.getElementById('igPosterStatus').textContent =
+        'Product loaded successfully: ' + product.name;
+
+    document.getElementById('igPosterCaption').value = '';
+
+  generateInstagramCaption();
+
+document.getElementById('igPostDialog').showModal();
+  // ===== INSTAGRAM CAPTION GENERATOR =====
+
+function generateInstagramCaption() {
+
+    const p = igSelectedProduct;
+
+    if (!p) return;
+
+    const lines = [];
+
+    lines.push("🔥 TODAY'S DEAL FROM VELMORA!");
+    lines.push("");
+    lines.push("🛍️ " + p.name);
+    lines.push("");
+
+    if (verified(p)) {
+
+        lines.push("❌ Original Price: " + inr(p.original_price));
+
+        lines.push("✅ Deal Price: " + inr(p.price));
+
+        lines.push("🏷️ Discount: " + pct(p) + "% OFF");
+
+        lines.push("💰 Save: " + inr(p.original_price - p.price));
+
+    } else {
+
+        lines.push("💰 Listed Price: " + inr(p.price));
+
+    }
+
+    lines.push("");
+
+    if (p.retailer) {
+        lines.push("🛒 Available on: " + p.retailer);
+    }
+
+    lines.push("");
+    lines.push("🌐 velmorashop.vercel.app");
+    lines.push("🔗 Visit our website — Link in bio!");
+    lines.push("");
+    lines.push("Shop Smart with VELMORA 💜");
+    lines.push("");
+    lines.push("Affiliate promotion. We may earn a commission.");
+    lines.push("Prices and availability may change.");
+    lines.push("");
+
+    const hashtags = [
+        "#Velmora",
+        "#ShopSmart",
+        "#BestDeals"
+    ];
+
+    function makeHashtag(value) {
+
+        return "#" + String(value || "")
+            .replace(/[^a-zA-Z0-9]/g, "");
+
+    }
+
+    if (p.category) {
+        hashtags.push(makeHashtag(p.category));
+    }
+
+    if (p.retailer) {
+        hashtags.push(makeHashtag(p.retailer));
+    }
+
+    lines.push(
+        [...new Set(hashtags)]
+            .filter(tag => tag.length > 1)
+            .slice(0, 5)
+            .join(" ")
+    );
+
+    document.getElementById('igPosterCaption').value =
+        lines.join("\n");
+}
+  // ===== INSTAGRAM COPY CAPTION =====
+
+async function copyInstagramCaption() {
+
+    const captionBox = document.getElementById('igPosterCaption');
+    const status = document.getElementById('igPosterStatus');
+    const button = document.getElementById('igCopyCaptionBtn');
+
+    const caption = captionBox.value.trim();
+
+    if (!caption) {
+        status.textContent = 'No caption available to copy.';
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(caption);
+
+        status.textContent = 'Caption copied successfully!';
+
+        button.textContent = '✓ Copied!';
+
+        setTimeout(() => {
+            button.textContent = '📋 Copy Caption';
+        }, 2000);
+
+    } catch (error) {
+
+        captionBox.focus();
+        captionBox.select();
+
+        status.textContent =
+            'Press Ctrl + C or manually copy the selected caption.';
+
+    }
+}
+
+document.getElementById('igCopyCaptionBtn')
+    .addEventListener('click', copyInstagramCaption);
+  // ===== INSTAGRAM POSTER DOWNLOAD =====
+
+function downloadInstagramPoster() {
+
+    if (!igSelectedProduct) {
+        alert('Please select a product first.');
+        return;
+    }
+
+    const canvas = document.getElementById('igPosterCanvas');
+    const status = document.getElementById('igPosterStatus');
+    const format = document.getElementById('igPosterFormat').value;
+
+    const downloadBtn = document.getElementById('igDownloadBtn');
+
+    if (downloadBtn.disabled) {
+        return;
+    }
+
+    const productName = String(igSelectedProduct.name || 'product')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 60) || 'product';
+
+    const filename =
+        `velmora-${productName}-${format}.png`;
+
+    try {
+
+        canvas.toBlob(function(blob) {
+
+            if (!blob) {
+                status.textContent = 'Unable to generate PNG.';
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = filename;
+
+            document.body.appendChild(link);
+
+            link.click();
+
+            link.remove();
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            status.textContent = 'Poster downloaded successfully!';
+
+        }, 'image/png');
+
+    } catch (error) {
+
+        console.error('Poster download error:', error);
+
+        status.textContent =
+            'Download failed. Please check product image compatibility.';
+
+    }
+}
+
+document.getElementById('igDownloadBtn')
+    .addEventListener('click', downloadInstagramPoster);
+// ===== INSTAGRAM LIVE PREVIEW =====
+
+document.getElementById('igPosterFormat')
+    .addEventListener('change', generateInstagramPoster);
+
+document.getElementById('igPosterTemplate')
+    .addEventListener('change', generateInstagramPoster);
+
+document.getElementById('igPosterHeadline')
+    .addEventListener('change', generateInstagramPoster);
+
+document.getElementById('igGenerateBtn')
+    .addEventListener('click', generateInstagramPoster);
+    console.log('Instagram product loaded:', product);
+}
+
+
+// Instagram Post button click handler
+
+document.addEventListener('click', function(event) {
+
+    const button = event.target.closest('[data-ig-post]');
+
+    if (!button) return;
+
+    openInstagramPost(button.dataset.igPost);
+
+});
   function getSubcategories(p) {
     return Array.isArray(p.subcategories) && p.subcategories.length
         ? p.subcategories
@@ -2662,6 +3416,11 @@ style="display:inline-block;background:#eee7ff;color:#6033db;">
 <button class="chip" data-tg="${esc(p.id)}"
 style="background:#e3f4ff;color:#0088cc;border-color:#0088cc;">
 ✈ Telegram Post
+</button>
+<button class="chip" data-ig-post="${esc(p.id)}"
+style="background:linear-gradient(135deg,#833AB4,#E1306C,#F77737);
+color:#ffffff;border:none;">
+📸 Instagram Post
 </button>
 
 <button class="chip" data-e="${esc(p.id)}">Edit</button> <button class="chip" data-d="${esc(p.id)}">Delete</button></td></tr>`).join('')}</table></div></section>`;
