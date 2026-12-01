@@ -888,6 +888,38 @@ a:focus-visible {
     font-size: 14px;
     margin-bottom: 20px;
 }
+  .subcategory-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 12px;
+    border: 2px solid #E5DFFF;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.subcategory-options label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.subcategory-options label:hover {
+    background: #EEE7FF;
+}
+
+.subcategory-options input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #6C3BFF;
+    cursor: pointer;
+}
 </style>
 <link rel="icon" type="image/jpeg" href="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 </head><body>
@@ -1165,7 +1197,12 @@ async function load() {
   return true;
 }
 const pub=()=>P.filter(p=>p.published);
-function depts(){const m={};C.forEach(c=>{const n=pub().filter(p=>p.subcategory===c.name&&p.category===c.department).length;if(n||c.always_visible)(m[c.department]??=[]).push({...c,n})});return m}
+  function getSubcategories(p) {
+    return Array.isArray(p.subcategories) && p.subcategories.length
+        ? p.subcategories
+        : (p.subcategory ? [p.subcategory] : []);
+}
+function depts(){const m={};C.forEach(c=>{const n=pub().filter(p=>getSubcategories(p).includes(c.name)&&p.category===c.department).length;if(n||c.always_visible)(m[c.department]??=[]).push({...c,n})});return m}
 function buildMenu(){const d=depts();$('#dd').innerHTML=Object.keys(d).map(k=>`<div><h4><a href="#/d/${slug(k)}">${esc(k)}</a></h4>${d[k].map(c=>`<a href="#/c/${slug(c.name)}">${esc(c.name)}</a>`).join('')}</div>`).join('')||'<span>No categories yet</span>'}
 function home(){
  setTitle('');const l=pub(),d=depts(),feat=l.filter(p=>p.featured).slice(0,8);
@@ -1187,7 +1224,7 @@ function home(){
 </div>
   </div>
 </div>
- <section><h2>Departments</h2><div class="depts">${Object.keys(d).map(k=>`<a class="dept" href="#/d/${slug(k)}">${esc(k)}<small>${d[k].reduce((s,c)=>s+c.n,0)} products</small></a>`).join('')||'<div class="note">Departments appear once products are added.</div>'}</div></section>
+ <section><h2>Departments</h2><div class="depts">${Object.keys(d).map(k=>`<a class="dept" href="#/d/${slug(k)}">${esc(k)}<small>${l.filter(p=>p.category===k).length} products</small></a>`).join('')||'<div class="note">Departments appear once products are added.</div>'}</div></section>
  ${feat.length?`<section><h2>Trending products</h2>${grid(feat)}</section>`:''}
  <section><h2>Latest additions</h2>${grid(l.slice(0,8))}</section>
  <section><h2>Browse by budget</h2><div class="chips">${CONFIG.budgets.map(b=>`<a class="chip" href="#/budget/${b}">Under ${inr(b)}</a>`).join('')}</div></section>
@@ -1198,7 +1235,7 @@ function list(title,l,extra=''){setTitle(title);app.innerHTML=`<section><h2>${es
 function search() {
   const t = query.trim().toLowerCase();
   setTitle(t ? `Search: ${query.trim()}` : 'Search');
-  const r = pub().filter(p => [p.name,p.brand,p.category,p.subcategory,p.retailer,p.description]
+  const r = pub().filter(p => [p.name,p.brand,p.category,...getSubcategories(p),p.retailer,p.description]
     .some(v => String(v || '').toLowerCase().includes(t)));
   app.innerHTML = `<section><h2>Results for "${esc(query)}"</h2>${r.length?grid(r):`<div class="note"><strong>No matching products found.</strong><br>Try a different product name, brand, department or retailer.</div>`}</section>${disc()}`;
 }
@@ -1207,12 +1244,12 @@ function updateSearchSuggestions(value){
  const t=String(value||'').trim().toLowerCase();
  if(!t){box.innerHTML='';return;}
  const values=[];
- pub().forEach(p=>[p.name,p.brand,p.retailer,p.category,p.subcategory].forEach(v=>{if(v&&String(v).toLowerCase().includes(t)&&!values.includes(String(v)))values.push(String(v));}));
+ pub().forEach(p=>[p.name,p.brand,p.retailer,p.category,...getSubcategories(p)].forEach(v=>{if(v&&String(v).toLowerCase().includes(t)&&!values.includes(String(v)))values.push(String(v));}));
  box.innerHTML=values.slice(0,8).map(v=>`<option value="${esc(v)}"></option>`).join('');
 }
 function detail(id){const p=P.find(x=>x.id===id&&(x.published||session));if(!p){setTitle('Not found');app.innerHTML=`<div class="note"><h2>Product not found</h2><a class="btn" href="#/">Back home</a></div>`;return}
  setTitle(p.name,p.description?.slice(0,150));const ok=p.affiliate_url&&okUrl(p.affiliate_url);
- app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(p.subcategory)}</p><h1>${esc(p.name)}</h1><div class="pr">${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>
+ app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>
  ${ok?`<a class="btn alt" onclick="trackProductClick(this.dataset.productId)" data-product-id="${esc(p.id)}" href="${esc(p.affiliate_url)}" target="_blank" rel="sponsored noopener noreferrer">View Deal</a>`:`<span class="btn" aria-disabled="true">Link unavailable</span>${session?'<p class="err">Admin notice: this product has no valid affiliate link.</p>':''}`}<button type="button" class="share-product-btn" data-share-id="${esc(p.id)}">↗ Share Product</button>${disc()}</div></section>`;const previous=document.getElementById('product-jsonld');if(previous)previous.remove();const jsonLd=document.createElement('script');jsonLd.id='product-jsonld';jsonLd.type='application/ld+json';const productSchema={'@context':'https://schema.org','@type':'Product',name:p.name,description:p.description||'',image:p.image?[p.image]:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,offers:{'@type':'Offer',price:Number(p.price),priceCurrency:p.currency||'INR',url:location.href}};jsonLd.textContent=JSON.stringify(productSchema);document.head.appendChild(jsonLd)}
 const PAGES={
  about:['About Us','Velmora helps visitors discover products and offers listed with links to third-party retailers. Velmora is a product-discovery and affiliate website; it does not sell, ship or fulfil the products shown. Product information is provided for convenience and should be checked with the retailer before purchase.'],
@@ -1512,7 +1549,14 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
                     const row = i + 2;
                     const name = (r.name || '').trim();
                     const category = (r.category || '').trim();
-                    const subcategory = (r.subcategory || '').trim();
+                   const subcategories = [...new Set(
+    (r.subcategory || '')
+        .split('|')
+        .map(s => s.trim())
+        .filter(Boolean)
+)];
+
+const subcategory = subcategories[0] || '';
                     const retailer = (r.retailer || '').trim();
                     const link = (r.affiliate_url || '').trim();
                     const price = Number(r.price);
@@ -1546,13 +1590,15 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
                         return;
                     }
 
-                    if (!C.some(c =>
-                        c.department === category &&
-                        c.name === subcategory
-                    )) {
-                        errors.push(`Row ${row}: Invalid category`);
-                        return;
-                    }
+                    if (!subcategories.length || !subcategories.every(sub =>
+    C.some(c =>
+        c.department === category &&
+        c.name === sub
+    )
+)) {
+    errors.push(`Row ${row}: Invalid subcategory`);
+    return;
+}
 
                     const image = (r.image || '').trim();
 
@@ -1569,7 +1615,8 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 
                         name: name,
                         category: category,
-                        subcategory: subcategory,
+                       subcategory: subcategory,
+subcategories: subcategories,
                         price: price,
                         original_price: original,
                         currency: 'INR',
@@ -1613,7 +1660,7 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
                         ${bulkProducts.map(p => `
                             <tr>
                                 <td>${esc(p.name)}</td>
-                                <td>${esc(p.subcategory)}</td>
+                             <td>${esc(getSubcategories(p).join(', '))}</td>
                                 <td>${inr(p.price)}</td>
                                 <td>${esc(p.retailer)}</td>
                             </tr>
@@ -2779,8 +2826,11 @@ $('#bulkUnpublish').onclick = () => bulkUpdateStatus(false);
     const csv = Papa.unparse({
         fields: fields,
         data: products.map(p =>
-            fields.map(field => p[field] ?? '')
-        )
+            fields.map(field =>
+    field === 'subcategory'
+        ? getSubcategories(p).join('|')
+        : (p[field] ?? '')
+)
     }, {
         escapeFormulae: true
     });
@@ -2895,12 +2945,12 @@ const today = new Intl.DateTimeFormat('en-CA', {
 
         if (!p) return;
 
-        const searchable = [
-            p.name,
-            p.category,
-            p.subcategory,
-            p.retailer
-        ].join(' ').toLowerCase();
+       const searchable = [
+    p.name,
+    p.category,
+    ...getSubcategories(p),
+    p.retailer
+].join(' ').toLowerCase();
 
         const searchMatch =
             searchable.includes(keyword);
@@ -3067,7 +3117,9 @@ function form(p) {
  $('#ed').innerHTML=`<form class="form" id="pf"><h3>${n?'Add':'Edit'} product</h3>
  <div class="two"><label>Product ID<input name="id" value="${esc(p.id||'')}" ${n?'placeholder="Generating..." readonly':'readonly'} pattern="[a-z0-9\\-]{3,60}" required></label>
  <label>Product Name<input name="name" value="${esc(p.name||'')}" required></label>
- <label>Department<select name="category">${deps.map(d=>`<option ${d===p.category?'selected':''}>${esc(d)}`).join('')}</select></label><label>Subcategory<select name="subcategory"></select></label>
+ <label>Department<select name="category">${deps.map(d=>`<option ${d===p.category?'selected':''}>${esc(d)}`).join('')}</select></label><label>Subcategories
+    <div id="subcategoryOptions" class="subcategory-options"></div>
+</label>
  <label>Current price (₹)<input name="price" type="number" min="0" step="1" value="${p.price??''}" required></label><label>Original price (₹, only if verified)<input name="original_price" type="number" min="0" step="1" value="${p.original_price??''}"></label>
  <label>Retailer<input name="retailer" value="${esc(p.retailer||'')}" required placeholder="Flipkart"></label><label>Last verified<input name="last_verified" type="date" value="${p.last_verified||''}"></label></div>
  <label>Affiliate link (EarnKaro Profit Link, https)<input name="affiliate_url" type="url" value="${esc(p.affiliate_url||'')}"></label>
@@ -3078,15 +3130,36 @@ function form(p) {
  const f = $('#pf');
 
 
-const fill = () => {
-  f.subcategory.innerHTML = C
-    .filter(c => c.department === f.category.value)
-    .map(c => `<option ${c.name === p.subcategory ? 'selected' : ''}>${esc(c.name)}</option>`)
-    .join('');
+const selectedSubcategories =
+    Array.isArray(p.subcategories) && p.subcategories.length
+        ? p.subcategories
+        : (p.subcategory ? [p.subcategory] : []);
+
+const fill = (selected = []) => {
+    const container = f.querySelector('#subcategoryOptions');
+
+    const available = C.filter(
+        c => c.department === f.category.value
+    );
+
+    container.innerHTML = available.length
+        ? available.map(c => `
+            <label>
+                <input
+                    type="checkbox"
+                    name="subcategories"
+                    value="${esc(c.name)}"
+                    ${selected.includes(c.name) ? 'checked' : ''}
+                >
+                <span>${esc(c.name)}</span>
+            </label>
+        `).join('')
+        : '<p>No subcategories available.</p>';
 };
 
-fill();
-f.category.onchange = fill;
+fill(selectedSubcategories);
+
+f.category.onchange = () => fill([]);
 $('#cx').onclick = () => $('#ed').innerHTML = '';
  let saving = false;
 
@@ -3117,11 +3190,19 @@ const path = `${productId}-${Date.now()}.${file.name.split('.').pop().toLowerCas
   }
   return el;
 };
+         const selectedSubs = Array.from(
+    f.querySelectorAll('input[name="subcategories"]:checked')
+).map(input => input.value);
+
+if (selectedSubs.length === 0) {
+    return msg('Please select at least one subcategory.', 1);
+}
 const row = {
   id: getField('id').value,
 name: f.querySelector('[name="name"]').value.trim(),
   category: getField('category').value,
-  subcategory: getField('subcategory').value,
+ subcategory: selectedSubs[0],
+subcategories: selectedSubs,
   price: price,
   original_price: op,
   retailer: getField('retailer').value.trim(),
@@ -3195,7 +3276,7 @@ async function route(){
  if(a==='trending')return list('Trending products',l.filter(p=>p.featured));
  if(a==='budget')return list('Under '+inr(+b),l.filter(p=>p.price<=+b));
  if(a==='d'){const D=[...new Set(C.map(c=>c.department))].find(d=>slug(d)===b);return D?list(D,l.filter(p=>p.category===D)):detail('')}
- if(a==='c'){const c=C.find(c=>slug(c.name)===b);return c?list(c.name,l.filter(p=>p.subcategory===c.name&&p.category===c.department)):detail('')}
+ if(a==='c'){const c=C.find(c=>slug(c.name)===b);return c?list(c.name,l.filter(p=>getSubcategories(p).includes(c.name)&&p.category===c.department)):detail('')}
  if(a==='p')return detail(b);
  if(a==='page'&&PAGES[b]){setTitle(PAGES[b][0]);app.innerHTML=`<section><h2>${esc(PAGES[b][0])}</h2><div class="page-copy">${esc(PAGES[b][1])}</div></section>${disc()}`;return}
  detail('')}
