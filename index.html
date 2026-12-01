@@ -2646,7 +2646,7 @@ style="background:#16803c;color:white;">
         value="${esc(p.id)}"
         aria-label="Select ${esc(p.name)}">
 </td>
-<td>${esc(p.name)}</td><td>${esc(p.subcategory)}</td><td>${inr(p.price)}</td><td>
+<td>${esc(p.name)}</td><td>${esc(getSubcategories(p).join(', '))}</td><td>${inr(p.price)}</td><td>
 ${p.affiliate_url && okUrl(p.affiliate_url)
 ? `<a class="chip"
 href="${esc(p.affiliate_url)}"
@@ -2823,18 +2823,18 @@ $('#bulkUnpublish').onclick = () => bulkUpdateStatus(false);
         'created_at'
     ];
 
-    const csv = Papa.unparse({
-        fields: fields,
-        data: products.map(p =>
-            fields.map(field =>
-    field === 'subcategory'
-        ? getSubcategories(p).join('|')
-        : (p[field] ?? '')
-)
-    }, {
-        escapeFormulae: true
-    });
-
+   const csv = Papa.unparse({
+    fields: fields,
+    data: products.map(p =>
+        fields.map(field =>
+            field === 'subcategory'
+                ? getSubcategories(p).join('|')
+                : (p[field] ?? '')
+        )
+    )
+}, {
+    escapeFormulae: true
+});
     const blob = new Blob(
         ['\uFEFF' + csv],
         { type: 'text/csv;charset=utf-8;' }
