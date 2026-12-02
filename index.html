@@ -2407,7 +2407,7 @@ igWrapText(
 // Product image container
 
 const imageY = layout.y;
-const imageH = H - 520 - imageY;
+const imageH = H - 380 - imageY;
 const imageX = layout.x;
 const imageW = layout.w;
 
@@ -2422,8 +2422,8 @@ const offsetY =
 
 if (productImage) {
 
-    const scaledW = (imageW - 60) * imageScale;
-    const scaledH = (imageH - 40) * imageScale;
+    const scaledW = (imageW - 20) * imageScale;
+    const scaledH = (imageH - 10) * imageScale;
 
     const drawX =
         imageX + (imageW - scaledW) / 2 + offsetX;
@@ -2663,7 +2663,7 @@ igWrapText(
     ctx,
     p.name,
     W / 2,
-    H - 460 + productNameOffset,
+    H - 350 + productNameOffset,
     940,
     productNameSize + 6,
     3
