@@ -1020,6 +1020,215 @@ a:focus-visible {
         padding: 15px;
     }
 }
+  /* ===== VELMORA PROFESSIONAL POSTER EDITOR ===== */
+
+.ig-post-dialog {
+    width: min(1200px, 94vw);
+    max-width: 1200px;
+    max-height: 92vh;
+    padding: 24px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.ig-post-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.ig-post-preview {
+    position: sticky;
+    top: 0;
+    padding: 20px;
+    background: #F0EAFF;
+    border: 1px solid #E5DFFF;
+    border-radius: 20px;
+}
+
+.ig-post-preview canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72vh;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.ig-post-controls {
+    max-height: 75vh;
+    overflow-y: auto;
+    padding: 8px 14px 8px 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #6C3BFF #F0EAFF;
+}
+
+.ig-post-controls input[type="range"] {
+    accent-color: #6C3BFF;
+    cursor: pointer;
+    padding: 0;
+}
+
+.ig-post-controls input[type="color"] {
+    height: 45px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.ig-post-controls button {
+    transition: all 0.2s ease;
+}
+
+.ig-post-controls button:hover {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+
+    .ig-post-dialog {
+        width: 96vw;
+        padding: 12px;
+    }
+
+    .ig-post-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .ig-post-preview {
+        position: static;
+        padding: 12px;
+    }
+
+    .ig-post-preview canvas {
+        max-height: 50vh;
+    }
+
+    .ig-post-controls {
+        max-height: none;
+        overflow: visible;
+        padding: 5px;
+    }
+}
+  /* ===== POSTER EDITOR SETTINGS SECTIONS ===== */
+
+.ig-settings-section {
+    border: 1px solid #E5DFFF;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.ig-settings-section summary {
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #241757;
+    background: #F8F7FF;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ig-settings-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.ig-settings-section summary::after {
+    content: '+';
+    font-size: 22px;
+    color: #6C3BFF;
+}
+
+.ig-settings-section[open] summary::after {
+    content: '−';
+}
+
+.ig-settings-section[open] summary {
+    background: #EEE7FF;
+    color: #6C3BFF;
+    border-bottom: 1px solid #E5DFFF;
+}
+
+.ig-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+}
+  /* ===== VELMORA PUBLISHING TOOLBAR ===== */
+
+.ig-publish-heading {
+    font-size: 16px;
+    font-weight: 800;
+    color: #6C3BFF;
+    padding: 12px 4px;
+}
+
+.ig-post-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 16px;
+    background: #F8F7FF;
+    border: 1px solid #E5DFFF;
+    border-radius: 16px;
+    flex-shrink: 0;
+}
+
+.ig-post-actions button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 14px;
+    border-radius: 12px;
+}
+
+#igGenerateBtn {
+    background: #241757;
+    color: #FFFFFF;
+}
+
+#igDownloadBtn {
+    background: #16A34A;
+    color: #FFFFFF;
+}
+
+#igCopyCaptionBtn {
+    background: #FFFFFF;
+    color: #6C3BFF;
+    border: 1px solid #6C3BFF;
+}
+
+#igShareBtn {
+    grid-column: 1 / -1;
+    min-height: 54px;
+    font-size: 16px;
+}
+
+.ig-post-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#igPosterStatus {
+    padding: 12px;
+    background: #F0EAFF;
+    color: #6C3BFF;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media(max-width: 480px) {
+
+    .ig-post-actions {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 <link rel="icon" type="image/jpeg" href="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 </head><body>
@@ -1057,7 +1266,11 @@ a:focus-visible {
         </div>
 
         <div class="ig-post-controls">
+<details class="ig-settings-section" open>
 
+    <summary>📐 Canvas Settings</summary>
+
+    <div class="ig-settings-body">
             <label for="igPosterFormat">Poster Size</label>
 
             <select id="igPosterFormat">
@@ -1080,6 +1293,299 @@ a:focus-visible {
     <option value="festival">🎉 Festival Special</option>
     <option value="pricedrop">🔥 Price Drop</option>
 </select>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>🎨 Colour Settings</summary>
+
+    <div class="ig-settings-body">
+          <label for="igCustomColors">
+    <input type="checkbox"
+           id="igCustomColors"
+           style="width:auto;">
+    Enable Custom Colours
+</label>
+
+<label for="igBgStart">Background Colour 1</label>
+<input type="color"
+       id="igBgStart"
+       value="#6C3BFF">
+
+<label for="igBgEnd">Background Colour 2</label>
+<input type="color"
+       id="igBgEnd"
+       value="#241757">
+
+<label for="igTextColor">Text Colour</label>
+<input type="color"
+       id="igTextColor"
+       value="#FFFFFF">
+
+<label for="igAccentColor">Accent Colour</label>
+<input type="color"
+       id="igAccentColor"
+       value="#FF8A00">
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>🔤 Font Settings</summary>
+
+    <div class="ig-settings-body">
+          <label for="igPosterFont">Poster Font Style</label>
+
+<select id="igPosterFont">
+    <option value="Arial">Modern - Arial</option>
+    <option value="Bricolage Grotesque">Velmora Signature</option>
+    <option value="Georgia">Premium Luxury</option>
+    <option value="Impact">Bold Sale</option>
+    <option value="Verdana">Clean Minimal</option>
+    <option value="Trebuchet MS">Creative</option>
+    <option value="Times New Roman">Classic</option>
+    <option value="Courier New">Retro</option>
+</select>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>🖼️ Product Image Settings</summary>
+
+    <div class="ig-settings-body">
+          <label for="igImageScale">Product Image Size</label>
+
+<input type="range"
+       id="igImageScale"
+       min="50"
+       max="150"
+       value="100"
+       step="5">
+
+<label for="igImageX">Horizontal Position</label>
+
+<input type="range"
+       id="igImageX"
+       min="-100"
+       max="100"
+       value="0"
+       step="5">
+
+<label for="igImageY">Vertical Position</label>
+
+<input type="range"
+       id="igImageY"
+       min="-100"
+       max="100"
+       value="0"
+       step="5">
+
+<button type="button"
+        class="btn ghost"
+        onclick="resetInstagramImage()">
+    Reset Image Position
+</button>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>✏️ Text Size &amp; Position</summary>
+
+    <div class="ig-settings-body">
+          <label for="igHeadlineSize">Headline Font Size</label>
+<input type="range"
+       id="igHeadlineSize"
+       min="25"
+       max="70"
+       value="44">
+
+<label for="igProductNameSize">Product Name Font Size</label>
+<input type="range"
+       id="igProductNameSize"
+       min="25"
+       max="65"
+       value="46">
+
+<label for="igPriceSize">Price Font Size</label>
+<input type="range"
+       id="igPriceSize"
+       min="40"
+       max="120"
+       value="86">
+
+<label for="igHeadlineY">Headline Vertical Position</label>
+<input type="range"
+       id="igHeadlineY"
+       min="-40"
+       max="40"
+       value="0">
+
+<label for="igProductNameY">Product Name Vertical Position</label>
+<input type="range"
+       id="igProductNameY"
+       min="-40"
+       max="40"
+       value="0">
+
+<label for="igPriceY">Price Vertical Position</label>
+<input type="range"
+       id="igPriceY"
+       min="-40"
+       max="40"
+       value="0">
+
+<button type="button"
+        class="btn ghost"
+        onclick="resetInstagramText()">
+    Reset Text Settings
+</button>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>🏷️ Discount Badge Settings</summary>
+
+    <div class="ig-settings-body">
+          <label for="igShowBadge">
+    <input type="checkbox"
+           id="igShowBadge"
+           style="width:auto;"
+           checked>
+    Show Discount Badge
+</label>
+
+<label for="igBadgeSize">Discount Badge Size</label>
+
+<input type="range"
+       id="igBadgeSize"
+       min="50"
+       max="150"
+       value="100"
+       step="5">
+
+<label for="igBadgeX">Badge Horizontal Position</label>
+
+<input type="range"
+       id="igBadgeX"
+       min="-300"
+       max="100"
+       value="0">
+
+<label for="igBadgeY">Badge Vertical Position</label>
+
+<input type="range"
+       id="igBadgeY"
+       min="-100"
+       max="200"
+       value="0">
+
+<label for="igCustomBadgeColor">
+    <input type="checkbox"
+           id="igCustomBadgeColor"
+           style="width:auto;">
+    Enable Custom Badge Colour
+</label>
+
+<input type="color"
+       id="igBadgeColor"
+       value="#FF8A00">
+
+<button type="button"
+        class="btn ghost"
+        onclick="resetInstagramBadge()">
+    Reset Badge Settings
+</button>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>🌄 Custom Background</summary>
+
+    <div class="ig-settings-body">
+          <label for="igBackgroundUpload">
+    Upload Custom Background
+</label>
+
+<input type="file"
+       id="igBackgroundUpload"
+       accept="image/png,image/jpeg,image/webp">
+
+<label for="igBackgroundOpacity">
+    Background Image Opacity
+</label>
+
+<input type="range"
+       id="igBackgroundOpacity"
+       min="0"
+       max="100"
+       value="100"
+       step="5">
+
+<button type="button"
+        class="btn ghost"
+        onclick="removeInstagramBackground()">
+    Remove Custom Background
+</button>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>💾 Preset Manager</summary>
+
+    <div class="ig-settings-body">  
+          <label for="igPresetName">Preset Name</label>
+
+<input type="text"
+       id="igPresetName"
+       placeholder="Enter preset name"
+       maxlength="50">
+
+<button type="button"
+        class="btn"
+        onclick="saveInstagramPreset()">
+    💾 Save Preset
+</button>
+
+<label for="igSavedPresets">Saved Presets</label>
+
+<select id="igSavedPresets">
+    <option value="">Select Saved Preset</option>
+</select>
+
+<button type="button"
+        class="btn"
+        onclick="loadInstagramPreset()">
+    📂 Load Preset
+</button>
+
+<button type="button"
+        class="btn ghost"
+        onclick="deleteInstagramPreset()">
+    🗑 Delete Preset
+</button>
+          <button type="button"
+        class="btn"
+        onclick="exportInstagramPresets()">
+    ⬇ Export All Presets
+</button>
+
+<button type="button"
+        class="btn ghost"
+        onclick="document.getElementById('igPresetImport').click()">
+    ⬆ Import Presets
+</button>
+
+<input type="file"
+       id="igPresetImport"
+       accept=".json,application/json"
+       hidden>
+          </div>
+</details>
+          <details class="ig-settings-section">
+
+    <summary>📝 Headline &amp; Caption</summary>
+
+    <div class="ig-settings-body">
+    
             <label for="igPosterHeadline">Poster Headline</label>
 
             <input id="igPosterHeadline"
@@ -1092,7 +1598,11 @@ a:focus-visible {
             <textarea id="igPosterCaption"
                       placeholder="Automatically generated caption...">
             </textarea>
-
+    </div>
+</details>
+          <div class="ig-publish-heading">
+    📤 Publishing Tools
+</div>
             <div class="ig-post-actions">
 
                 <button type="button" class="btn" id="igGenerateBtn">
@@ -1562,7 +2072,16 @@ async function generateInstagramPoster() {
     }
 };
 
-    const theme = themes[template] || themes.purple;
+const useCustomColors =
+    document.getElementById('igCustomColors').checked;
+
+const theme = useCustomColors
+    ? {
+        start: document.getElementById('igBgStart').value,
+        end: document.getElementById('igBgEnd').value,
+        accent: document.getElementById('igAccentColor').value
+    }
+    : themes[template] || themes.purple;
 const layouts = {
     purple: {
         x: 70, y: 280, w: 940,
@@ -1607,9 +2126,26 @@ const layouts = {
 };
 
 const layout = layouts[template] || layouts.purple;
-  const posterTextColor = layout.text;
-const posterMutedColor = layout.muted;
+ const posterTextColor = useCustomColors
+    ? document.getElementById('igTextColor').value
+    : layout.text;
+
+const posterMutedColor = useCustomColors
+    ? document.getElementById('igTextColor').value
+    : layout.muted;
 const posterAccentColor = theme.accent;
+  const posterFont =
+    document.getElementById('igPosterFont').value || 'Arial';
+
+try {
+    await document.fonts.load(`bold 46px "${posterFont}"`);
+} catch (error) {
+    console.warn('Using fallback font', error);
+}
+
+const setPosterFont = (size, weight = 'normal') => {
+    ctx.font = `${weight} ${size}px "${posterFont}", sans-serif`;
+};
     status.textContent = 'Generating poster...';
 
     const logoUrl = document.querySelector('.logo img')?.src;
@@ -1630,181 +2166,1078 @@ const posterAccentColor = theme.accent;
 
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
+if (igCustomBackground) {
 
-    // Decorative circles
+    ctx.save();
 
-    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.globalAlpha =
+        Number(
+            document.getElementById('igBackgroundOpacity').value
+        ) / 100;
 
-    ctx.beginPath();
-    ctx.arc(1000, 100, 260, 0, Math.PI * 2);
-    ctx.fill();
+    const bgScale = Math.max(
+        W / igCustomBackground.width,
+        H / igCustomBackground.height
+    );
 
-    ctx.beginPath();
-    ctx.arc(50, H - 80, 280, 0, Math.PI * 2);
-    ctx.fill();
+    const bgW = igCustomBackground.width * bgScale;
+    const bgH = igCustomBackground.height * bgScale;
 
-    // Brand logo
+    ctx.drawImage(
+        igCustomBackground,
+        (W - bgW) / 2,
+        (H - bgH) / 2,
+        bgW,
+        bgH
+    );
 
-    if (logoImage) {
+    ctx.restore();
+}
+   // Template-specific background decorations
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(55, 45, 100, 100);
+ctx.save();
 
-        igDrawImage(ctx, logoImage, 65, 55, 80, 80);
-    }
+switch (template) {
+
+    case 'minimal':
+
+        // Clean geometric lines
+        ctx.strokeStyle = 'rgba(108,59,255,0.12)';
+        ctx.lineWidth = 3;
+
+        for (let i = 0; i < W; i += 90) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i, H);
+            ctx.stroke();
+        }
+
+        break;
+
+    case 'dark':
+
+        // Premium gold borders
+        ctx.strokeStyle = '#D4AF37';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(25, 25, W - 50, H - 50);
+
+        ctx.lineWidth = 2;
+        ctx.strokeRect(40, 40, W - 80, H - 80);
+
+        break;
+
+    case 'flash':
+
+        // Diagonal sale stripes
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 45;
+
+        for (let i = -H; i < W; i += 160) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i + H, H);
+            ctx.stroke();
+        }
+
+        break;
+
+    case 'gradient':
+
+        // Colourful floating bubbles
+        for (let i = 0; i < 12; i++) {
+
+            ctx.fillStyle = 'rgba(255,255,255,0.09)';
+            ctx.beginPath();
+
+            ctx.arc(
+                (i * 173) % W,
+                (i * 257) % H,
+                45 + (i % 4) * 35,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+        }
+
+        break;
+
+    case 'fashion':
+
+        // Editorial side panels
+        ctx.fillStyle = 'rgba(255,241,214,0.18)';
+        ctx.fillRect(0, 0, 140, H);
+        ctx.fillRect(W - 140, 0, 140, H);
+
+        break;
+
+    case 'showcase':
+
+        // Product spotlight
+        const spotlight = ctx.createRadialGradient(
+            W / 2, H * 0.35, 20,
+            W / 2, H * 0.35, 650
+        );
+
+        spotlight.addColorStop(0, 'rgba(56,189,248,0.45)');
+        spotlight.addColorStop(1, 'rgba(56,189,248,0)');
+
+        ctx.fillStyle = spotlight;
+        ctx.fillRect(0, 0, W, H);
+
+        break;
+
+    case 'festival':
+
+        // Festive confetti
+        const festiveColors = [
+            '#FFD700',
+            '#FF8A00',
+            '#FFFFFF',
+            '#FF69B4'
+        ];
+
+        for (let i = 0; i < 70; i++) {
+
+            ctx.fillStyle = festiveColors[i % 4];
+            ctx.globalAlpha = 0.25;
+
+            ctx.fillRect(
+                (i * 137) % W,
+                (i * 193) % H,
+                12,
+                18
+            );
+        }
+
+        break;
+
+    case 'pricedrop':
+
+        // Promotional diagonal blocks
+        ctx.fillStyle = 'rgba(250,204,21,0.15)';
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(450, 0);
+        ctx.lineTo(0, 450);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(W, H);
+        ctx.lineTo(W - 450, H);
+        ctx.lineTo(W, H - 450);
+        ctx.closePath();
+        ctx.fill();
+
+        break;
+
+    case 'orange':
+
+        // Bold sale circles
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+
+        ctx.beginPath();
+        ctx.arc(W, 0, 400, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, H, 350, 0, Math.PI * 2);
+        ctx.fill();
+
+        break;
+
+    default:
+
+        // Velmora signature background
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+
+        ctx.beginPath();
+        ctx.arc(1000, 100, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(50, H - 80, 280, 0, Math.PI * 2);
+        ctx.fill();
+}
+
+ctx.restore();
+// Brand logo
+
+if (logoImage) {
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 54px Arial';
+    ctx.fillRect(55, 45, 100, 100);
 
-    ctx.fillText('VELMORA', 180, 110);
+    igDrawImage(ctx, logoImage, 65, 55, 80, 80);
+}
 
-    ctx.font = '26px Arial';
-    ctx.fillText('SHOP SMART', 182, 143);
+ctx.fillStyle = posterTextColor;
+ctx.textAlign = 'left';
+setPosterFont(54, 'bold');
 
-    // Poster headline
+ctx.fillText('VELMORA', 180, 110);
 
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 44px Arial';
+setPosterFont(26);
+ctx.fillText('SHOP SMART', 182, 143);
 
-    igWrapText(ctx, headline, W / 2, 205, 950, 48, 2);
+// Poster headline
 
-    // Product image container
+const headlineSize =
+    Number(document.getElementById('igHeadlineSize').value);
 
-   const imageY = layout.y;
+const headlineOffset =
+    Number(document.getElementById('igHeadlineY').value);
+
+ctx.textAlign = 'center';
+
+setPosterFont(headlineSize, 'bold');
+
+igWrapText(
+    ctx,
+    headline,
+    W / 2,
+    205 + headlineOffset,
+    950,
+    headlineSize + 4,
+    2
+);
+
+// Product image container
+
+const imageY = layout.y;
 const imageH = H - 520 - imageY;
 const imageX = layout.x;
 const imageW = layout.w;
 
-    ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(imageX, imageY, imageW, imageH);
+const imageScale =
+    Number(document.getElementById('igImageScale').value) / 100;
 
-    if (productImage) {
+const offsetX =
+    Number(document.getElementById('igImageX').value);
+
+const offsetY =
+    Number(document.getElementById('igImageY').value);
+
+ctx.fillStyle = '#FFFFFF';
+ctx.fillRect(imageX, imageY, imageW, imageH);
+
+if (productImage) {
+
+    const scaledW = (imageW - 60) * imageScale;
+    const scaledH = (imageH - 40) * imageScale;
+
+    const drawX =
+        imageX + (imageW - scaledW) / 2 + offsetX;
+
+    const drawY =
+        imageY + (imageH - scaledH) / 2 + offsetY;
+
+    ctx.save();
+
+    ctx.beginPath();
+    ctx.rect(imageX, imageY, imageW, imageH);
+    ctx.clip();
 
     igDrawImage(
+        ctx,
+        productImage,
+        drawX,
+        drawY,
+        scaledW,
+        scaledH
+    );
+
+    ctx.restore();
+
+} else {
+
+    ctx.fillStyle = '#70688F';
+    setPosterFont(36, 'bold');
+
+    ctx.fillText(
+        'Product image unavailable',
+        W / 2,
+        imageY + imageH / 2
+    );
+}
+// Verified discount badge
+if (
+    verified(p) &&
+    document.getElementById('igShowBadge').checked
+) {
+
+    const discount = pct(p) + '% OFF';
+
+    const badgeX = imageX + imageW - 270 +
+        Number(document.getElementById('igBadgeX').value);
+
+    const badgeY = imageY + 20 +
+        Number(document.getElementById('igBadgeY').value);
+
+    const badgeScale =
+        Number(document.getElementById('igBadgeSize').value) / 100;
+
+    const badgeColor =
+        document.getElementById('igCustomBadgeColor').checked
+        ? document.getElementById('igBadgeColor').value
+        : theme.accent;
+
+    ctx.save();
+
+    ctx.translate(badgeX, badgeY);
+    ctx.scale(badgeScale, badgeScale);
+    ctx.translate(-badgeX, -badgeY);
+
+    ctx.fillStyle = badgeColor;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    switch (template) {
+
+        case 'flash':
+        case 'festival':
+
+            // Starburst badge
+            ctx.beginPath();
+
+            for (let i = 0; i < 24; i++) {
+
+                const angle = i * Math.PI / 12;
+                const radius = i % 2 === 0 ? 95 : 75;
+
+                const x = badgeX + 125 +
+                    Math.cos(angle) * radius;
+
+                const y = badgeY + 95 +
+                    Math.sin(angle) * radius;
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#111111';
+            setPosterFont(34, 'bold');
+
+            ctx.fillText(
+                discount,
+                badgeX + 125,
+                badgeY + 95
+            );
+
+            break;
+
+        case 'dark':
+        case 'fashion':
+
+            // Premium circular badge
+            ctx.beginPath();
+
+            ctx.arc(
+                badgeX + 125,
+                badgeY + 85,
+                85,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            ctx.fillStyle = '#111111';
+            setPosterFont(34, 'bold');
+
+            ctx.fillText(
+                discount,
+                badgeX + 125,
+                badgeY + 85
+            );
+
+            break;
+
+        case 'minimal':
+        case 'gradient':
+        case 'showcase':
+
+            // Rounded pill badge
+            ctx.beginPath();
+
+            ctx.roundRect(
+                badgeX,
+                badgeY,
+                250,
+                80,
+                40
+            );
+
+            ctx.fill();
+
+            ctx.fillStyle = template === 'minimal'
+                ? '#FFFFFF' : '#111111';
+
+            setPosterFont(40, 'bold');
+
+            ctx.fillText(
+                discount,
+                badgeX + 125,
+                badgeY + 40
+            );
+
+            break;
+
+        case 'pricedrop':
+
+            // Price drop badge
+            ctx.beginPath();
+
+            ctx.roundRect(
+                badgeX,
+                badgeY,
+                250,
+                110,
+                15
+            );
+
+            ctx.fill();
+
+            ctx.fillStyle = '#111111';
+            setPosterFont(25, 'bold');
+
+            ctx.fillText(
+                'PRICE DROP',
+                badgeX + 125,
+                badgeY + 28
+            );
+
+            setPosterFont(40, 'bold');
+
+            ctx.fillText(
+                discount,
+                badgeX + 125,
+                badgeY + 76
+            );
+
+            break;
+
+        default:
+
+            // Classic discount badge
+            ctx.beginPath();
+
+            ctx.roundRect(
+                badgeX,
+                badgeY,
+                250,
+                80,
+                12
+            );
+
+            ctx.fill();
+
+            ctx.fillStyle = template === 'orange'
+                ? '#FFFFFF' : '#111111';
+
+            setPosterFont(40, 'bold');
+
+            ctx.fillText(
+                discount,
+                badgeX + 125,
+                badgeY + 40
+            );
+    }
+
+    ctx.restore();
+}
+// Product name
+
+const productNameSize =
+    Number(document.getElementById('igProductNameSize').value);
+
+const productNameOffset =
+    Number(document.getElementById('igProductNameY').value);
+
+ctx.fillStyle = posterTextColor;
+
+setPosterFont(productNameSize, 'bold');
+
+igWrapText(
     ctx,
-    productImage,
-    imageX + 30,
-    imageY + 20,
-    imageW - 60,
-    imageH - 40
+    p.name,
+    W / 2,
+    H - 460 + productNameOffset,
+    940,
+    productNameSize + 6,
+    3
 );
 
-    } else {
+// Original price
 
-        ctx.fillStyle = '#70688F';
-        ctx.font = 'bold 36px Arial';
+if (verified(p)) {
 
-        ctx.fillText(
-            'Product image unavailable',
-            W / 2,
-            imageY + imageH / 2
+    setPosterFont(36);
+    ctx.fillStyle = posterMutedColor;
+
+    const oldPrice = inr(p.original_price);
+
+    ctx.fillText(oldPrice, W / 2, H - 275);
+
+    const oldWidth = ctx.measureText(oldPrice).width;
+
+    ctx.strokeStyle = posterMutedColor;
+    ctx.lineWidth = 3;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        W / 2 - oldWidth / 2,
+        H - 287
+    );
+
+    ctx.lineTo(
+        W / 2 + oldWidth / 2,
+        H - 287
+    );
+
+    ctx.stroke();
+}
+
+// Current price
+
+const priceSize =
+    Number(document.getElementById('igPriceSize').value);
+
+const priceOffset =
+    Number(document.getElementById('igPriceY').value);
+
+ctx.fillStyle = posterTextColor;
+
+setPosterFont(priceSize, 'bold');
+
+ctx.fillText(
+    inr(p.price),
+    W / 2,
+    H - 185 + priceOffset
+);
+
+// Retailer
+
+ctx.fillStyle = posterMutedColor;
+setPosterFont(30);
+
+igWrapText(
+    ctx,
+    'Available on ' + (p.retailer || 'retailer website'),
+    W / 2,
+    H - 140,
+    940,
+    32,
+    1
+);
+
+// Footer
+
+ctx.fillStyle = theme.accent;
+ctx.fillRect(0, H - 110, W, 110);
+
+ctx.fillStyle = [
+    'dark',
+    'flash',
+    'gradient',
+    'fashion',
+    'showcase',
+    'festival',
+    'pricedrop',
+    'purple'
+].includes(template) ? '#111111' : '#FFFFFF';
+
+setPosterFont(34, 'bold');
+
+ctx.fillText(
+    'velmorashop.vercel.app',
+    W / 2,
+    H - 65
+);
+
+setPosterFont(22);
+
+ctx.fillText(
+    'Affiliate promotion • Prices may change',
+    W / 2,
+    H - 25
+);
+
+downloadBtn.disabled = !productImage;
+
+status.textContent = productImage
+    ? 'Poster generated successfully!'
+    : 'Product image unavailable or blocked by CORS.';
+
+}
+  let igPreviewTimer;
+
+function updateInstagramPreview() {
+
+    clearTimeout(igPreviewTimer);
+
+    igPreviewTimer = setTimeout(() => {
+        generateInstagramPoster();
+    }, 200);
+}
+
+const igLiveControls = [
+      'igBackgroundOpacity',
+      'igShowBadge',
+    'igBadgeSize',
+    'igBadgeX',
+    'igBadgeY',
+    'igCustomBadgeColor',
+    'igBadgeColor',
+      'igHeadlineSize',
+    'igProductNameSize',
+    'igPriceSize',
+    'igHeadlineY',
+    'igProductNameY',
+    'igPriceY',
+    'igImageScale',
+    'igImageX',
+    'igImageY',
+    'igPosterFont',
+    'igPosterTemplate',
+    'igPosterFormat',
+    'igPosterHeadline',
+    'igCustomColors',
+    'igBgStart',
+    'igBgEnd',
+    'igTextColor',
+    'igAccentColor'
+];
+
+igLiveControls.forEach(id => {
+
+    const control = document.getElementById(id);
+
+    if (control) {
+        control.addEventListener(
+            'input',
+            updateInstagramPreview
         );
     }
 
-    // Verified discount badge
+});
+  let igCustomBackground = null;
 
-    if (verified(p)) {
+document.getElementById('igBackgroundUpload')
+    .addEventListener('change', async function () {
 
-        ctx.fillStyle = theme.accent;
-        ctx.fillRect(740, imageY + 20, 250, 80);
+        const file = this.files[0];
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 40px Arial';
+        if (!file) return;
 
-        ctx.fillText(
-            pct(p) + '% OFF',
-            865,
-            imageY + 73
+        if (file.size > 10 * 1024 * 1024) {
+            alert('Maximum image size is 10 MB.');
+            this.value = '';
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+
+        const img = new Image();
+
+        img.onload = () => {
+
+            igCustomBackground = img;
+
+            URL.revokeObjectURL(url);
+
+            generateInstagramPoster();
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(url);
+            alert('Unable to load background image.');
+        };
+
+        img.src = url;
+    });
+
+function removeInstagramBackground() {
+
+    igCustomBackground = null;
+
+    document.getElementById('igBackgroundUpload').value = '';
+
+    document.getElementById('igBackgroundOpacity').value = 100;
+
+    generateInstagramPoster();
+}
+  const igPresetStorageKey = 'velmora_poster_presets';
+
+const igPresetFields = [
+    'igPosterFormat',
+    'igPosterTemplate',
+    'igPosterFont',
+    'igPosterHeadline',
+
+    'igCustomColors',
+    'igBgStart',
+    'igBgEnd',
+    'igTextColor',
+    'igAccentColor',
+
+    'igImageScale',
+    'igImageX',
+    'igImageY',
+
+    'igHeadlineSize',
+    'igProductNameSize',
+    'igPriceSize',
+
+    'igHeadlineY',
+    'igProductNameY',
+    'igPriceY',
+
+    'igShowBadge',
+    'igBadgeSize',
+    'igBadgeX',
+    'igBadgeY',
+    'igCustomBadgeColor',
+    'igBadgeColor',
+
+    'igBackgroundOpacity'
+];
+
+function getInstagramPresets() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem(igPresetStorageKey) || '{}'
         );
+
+    } catch (error) {
+
+        return {};
+    }
+}
+
+function refreshInstagramPresets() {
+
+    const select =
+        document.getElementById('igSavedPresets');
+
+    const presets = getInstagramPresets();
+
+    select.innerHTML =
+        '<option value="">Select Saved Preset</option>';
+
+    Object.keys(presets).forEach(name => {
+
+        const option = document.createElement('option');
+
+        option.value = name;
+        option.textContent = name;
+
+        select.appendChild(option);
+    });
+}
+
+function saveInstagramPreset() {
+
+    const name = document
+        .getElementById('igPresetName')
+        .value.trim();
+
+    if (!name) {
+        alert('Enter a preset name.');
+        return;
     }
 
-    // Product name
+    const presets = getInstagramPresets();
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 46px Arial';
-
-    igWrapText(
-        ctx,
-        p.name,
-        W / 2,
-        H - 460,
-        940,
-        52,
-        3
-    );
-
-    // Original price
-
-    if (verified(p)) {
-
-        ctx.font = '36px Arial';
-        ctx.fillStyle = '#DDDDDD';
-
-        const oldPrice = inr(p.original_price);
-
-        ctx.fillText(oldPrice, W / 2, H - 275);
-
-        const oldWidth = ctx.measureText(oldPrice).width;
-
-        ctx.strokeStyle = '#DDDDDD';
-        ctx.lineWidth = 3;
-
-        ctx.beginPath();
-        ctx.moveTo(W / 2 - oldWidth / 2, H - 287);
-        ctx.lineTo(W / 2 + oldWidth / 2, H - 287);
-        ctx.stroke();
+    if (
+        Object.hasOwn(presets, name) &&
+        !confirm('Replace existing preset?')
+    ) {
+        return;
     }
 
-    // Current price
+    const settings = {};
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 86px Arial';
+    igPresetFields.forEach(id => {
 
-    ctx.fillText(inr(p.price), W / 2, H - 185);
+        const element = document.getElementById(id);
 
-    // Retailer
+        if (!element) return;
 
-    ctx.font = '30px Arial';
+        settings[id] =
+            element.type === 'checkbox'
+                ? element.checked
+                : element.value;
+    });
 
-    igWrapText(
-        ctx,
-        'Available on ' + (p.retailer || 'retailer website'),
-        W / 2,
-        H - 140,
-        940,
-        32,
-        1
+    Object.defineProperty(presets, name, {
+        value: settings,
+        enumerable: true,
+        configurable: true,
+        writable: true
+    });
+
+    try {
+
+        localStorage.setItem(
+            igPresetStorageKey,
+            JSON.stringify(presets)
+        );
+
+    } catch (error) {
+
+        alert('Unable to save preset.');
+        return;
+    }
+
+    refreshInstagramPresets();
+
+    document.getElementById('igSavedPresets').value = name;
+
+    alert('Preset saved successfully!');
+}
+
+function loadInstagramPreset() {
+
+    const name =
+        document.getElementById('igSavedPresets').value;
+
+    const presets = getInstagramPresets();
+
+    if (!name || !Object.hasOwn(presets, name)) {
+        alert('Select a saved preset.');
+        return;
+    }
+
+    Object.entries(presets[name]).forEach(([id, value]) => {
+
+        const element = document.getElementById(id);
+
+        if (!element) return;
+
+        if (element.type === 'checkbox') {
+
+            element.checked = value;
+
+        } else {
+
+            element.value = value;
+        }
+    });
+
+    document.getElementById('igPresetName').value = name;
+
+    generateInstagramPoster();
+}
+
+function deleteInstagramPreset() {
+
+    const name =
+        document.getElementById('igSavedPresets').value;
+
+    if (!name) {
+        alert('Select a preset.');
+        return;
+    }
+
+    if (!confirm('Delete this preset?')) return;
+
+    const presets = getInstagramPresets();
+
+    delete presets[name];
+
+    try {
+
+        localStorage.setItem(
+            igPresetStorageKey,
+            JSON.stringify(presets)
+        );
+
+    } catch (error) {
+
+        alert('Unable to delete preset.');
+        return;
+    }
+
+    refreshInstagramPresets();
+
+    document.getElementById('igPresetName').value = '';
+
+    alert('Preset deleted successfully!');
+}
+
+refreshInstagramPresets();
+  function exportInstagramPresets() {
+
+    const presets = getInstagramPresets();
+
+    if (Object.keys(presets).length === 0) {
+
+        alert('No presets available to export.');
+        return;
+    }
+
+    const data = JSON.stringify(presets, null, 2);
+
+    const blob = new Blob(
+        [data],
+        { type: 'application/json' }
     );
 
-    // Footer
+    const url = URL.createObjectURL(blob);
 
-    ctx.fillStyle = theme.accent;
-    ctx.fillRect(0, H - 110, W, 110);
+    const link = document.createElement('a');
 
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 34px Arial';
+    link.href = url;
+    link.download = 'velmora-poster-presets.json';
 
-    ctx.fillText(
-        'velmorashop.vercel.app',
-        W / 2,
-        H - 65
-    );
+    document.body.appendChild(link);
 
-    ctx.font = '22px Arial';
+    link.click();
 
-    ctx.fillText(
-        'Affiliate promotion • Prices may change',
-        W / 2,
-        H - 25
-    );
+    link.remove();
 
-    downloadBtn.disabled = !productImage;
+       setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-    status.textContent = productImage
-        ? 'Poster generated successfully!'
-        : 'Product image unavailable or blocked by CORS.';
+document.getElementById('igPresetImport')
+    .addEventListener('change', async function () {
 
+        const file = this.files[0];
+
+        if (!file) return;
+
+        try {
+
+            if (file.size > 1024 * 1024) {
+                throw new Error('File exceeds 1 MB.');
+            }
+
+            const imported = JSON.parse(await file.text());
+
+            if (
+                !imported ||
+                typeof imported !== 'object' ||
+                Array.isArray(imported)
+            ) {
+                throw new Error('Invalid preset file.');
+            }
+
+            const presets = getInstagramPresets();
+
+            let count = 0;
+
+            for (const [name, settings] of Object.entries(imported)) {
+
+                if (
+                    !name.trim() ||
+                    name.length > 50 ||
+                    !settings ||
+                    typeof settings !== 'object' ||
+                    Array.isArray(settings)
+                ) continue;
+
+                const cleanSettings = {};
+
+                for (const id of igPresetFields) {
+
+                    if (!Object.hasOwn(settings, id)) continue;
+
+                    const element = document.getElementById(id);
+
+                    if (!element) continue;
+
+                    const value = settings[id];
+
+                    if (element.type === 'checkbox') {
+
+                        if (typeof value === 'boolean') {
+                            cleanSettings[id] = value;
+                        }
+
+                    } else if (typeof value === 'string') {
+
+                        cleanSettings[id] = value;
+                    }
+                }
+
+                if (!Object.keys(cleanSettings).length) continue;
+
+                if (
+                    Object.hasOwn(presets, name) &&
+                    !confirm(`Replace preset "${name}"?`)
+                ) continue;
+
+                Object.defineProperty(presets, name, {
+                    value: cleanSettings,
+                    enumerable: true,
+                    configurable: true,
+                    writable: true
+                });
+
+                count++;
+            }
+
+            localStorage.setItem(
+                igPresetStorageKey,
+                JSON.stringify(presets)
+            );
+
+            refreshInstagramPresets();
+
+            alert(`${count} presets imported successfully!`);
+
+        } catch (error) {
+
+            alert('Import failed: ' + error.message);
+
+        } finally {
+
+            this.value = '';
+        }
+    });
+function resetInstagramBadge() {
+
+    document.getElementById('igShowBadge').checked = true;
+
+    document.getElementById('igBadgeSize').value = 100;
+
+    document.getElementById('igBadgeX').value = 0;
+
+    document.getElementById('igBadgeY').value = 0;
+
+    document.getElementById('igCustomBadgeColor').checked = false;
+
+    document.getElementById('igBadgeColor').value = '#FF8A00';
+
+    generateInstagramPoster();
+}
+  function resetInstagramText() {
+
+    document.getElementById('igHeadlineSize').value = 44;
+    document.getElementById('igProductNameSize').value = 46;
+    document.getElementById('igPriceSize').value = 86;
+
+    document.getElementById('igHeadlineY').value = 0;
+    document.getElementById('igProductNameY').value = 0;
+    document.getElementById('igPriceY').value = 0;
+
+    generateInstagramPoster();
+}
+  function resetInstagramImage() {
+
+    document.getElementById('igImageScale').value = 100;
+    document.getElementById('igImageX').value = 0;
+    document.getElementById('igImageY').value = 0;
+
+    generateInstagramPoster();
 }
 function openInstagramPost(productId) {
 
@@ -1834,6 +3267,9 @@ function openInstagramPost(productId) {
   generateInstagramCaption();
 
 document.getElementById('igPostDialog').showModal();
+
+generateInstagramPoster();
+}
   // ===== INSTAGRAM CAPTION GENERATOR =====
 
 function generateInstagramCaption() {
@@ -2096,20 +3532,10 @@ document.getElementById('igDownloadBtn')
     .addEventListener('click', downloadInstagramPoster);
 // ===== INSTAGRAM LIVE PREVIEW =====
 
-document.getElementById('igPosterFormat')
-    .addEventListener('change', generateInstagramPoster);
-
-document.getElementById('igPosterTemplate')
-    .addEventListener('change', generateInstagramPoster);
-
-document.getElementById('igPosterHeadline')
-    .addEventListener('change', generateInstagramPoster);
 
 document.getElementById('igGenerateBtn')
     .addEventListener('click', generateInstagramPoster);
-    console.log('Instagram product loaded:', product);
-}
-
+  
 
 // Instagram Post button click handler
 
