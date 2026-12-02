@@ -1068,12 +1068,18 @@ a:focus-visible {
 
             <label for="igPosterTemplate">Poster Template</label>
 
-            <select id="igPosterTemplate">
-                <option value="purple">Velmora Purple</option>
-                <option value="orange">Orange Sale</option>
-                <option value="dark">Premium Dark</option>
-            </select>
-
+           <select id="igPosterTemplate">
+    <option value="purple">💜 Velmora Signature</option>
+    <option value="orange">🟠 Orange Sale</option>
+    <option value="dark">🖤 Premium Luxury</option>
+    <option value="minimal">⚪ Minimal White</option>
+    <option value="flash">⚡ Flash Sale</option>
+    <option value="gradient">🌈 Modern Gradient</option>
+    <option value="fashion">👕 Fashion Edition</option>
+    <option value="showcase">📦 3D Showcase</option>
+    <option value="festival">🎉 Festival Special</option>
+    <option value="pricedrop">🔥 Price Drop</option>
+</select>
             <label for="igPosterHeadline">Poster Headline</label>
 
             <input id="igPosterHeadline"
@@ -1503,26 +1509,107 @@ async function generateInstagramPoster() {
     const W = canvas.width;
     const H = canvas.height;
 
-    const themes = {
-        purple: {
-            start: '#6C3BFF',
-            end: '#241757',
-            accent: '#FF8A00'
-        },
-        orange: {
-            start: '#FF8A00',
-            end: '#A83D00',
-            accent: '#241757'
-        },
-        dark: {
-            start: '#242424',
-            end: '#090909',
-            accent: '#D4AF37'
-        }
-    };
+   const themes = {
+    purple: {
+        start: '#6C3BFF',
+        end: '#241757',
+        accent: '#FF8A00'
+    },
+    orange: {
+        start: '#FF8A00',
+        end: '#A83D00',
+        accent: '#241757'
+    },
+    dark: {
+        start: '#242424',
+        end: '#090909',
+        accent: '#D4AF37'
+    },
+    minimal: {
+        start: '#FFFFFF',
+        end: '#E9EEF5',
+        accent: '#6C3BFF'
+    },
+    flash: {
+        start: '#FF1744',
+        end: '#990000',
+        accent: '#FFEA00'
+    },
+    gradient: {
+        start: '#00C6FF',
+        end: '#7F00FF',
+        accent: '#FFDD00'
+    },
+    fashion: {
+        start: '#D8B4A0',
+        end: '#795548',
+        accent: '#FFF1D6'
+    },
+    showcase: {
+        start: '#1E3A8A',
+        end: '#020617',
+        accent: '#38BDF8'
+    },
+    festival: {
+        start: '#FF6B00',
+        end: '#A00050',
+        accent: '#FFD700'
+    },
+    pricedrop: {
+        start: '#16A34A',
+        end: '#064E3B',
+        accent: '#FACC15'
+    }
+};
 
     const theme = themes[template] || themes.purple;
+const layouts = {
+    purple: {
+        x: 70, y: 280, w: 940,
+        text: '#FFFFFF', muted: '#DDDDDD'
+    },
+    orange: {
+        x: 100, y: 280, w: 880,
+        text: '#FFFFFF', muted: '#FFE0C2'
+    },
+    dark: {
+        x: 140, y: 300, w: 800,
+        text: '#FFFFFF', muted: '#D4AF37'
+    },
+    minimal: {
+        x: 50, y: 270, w: 980,
+        text: '#241757', muted: '#64748B'
+    },
+    flash: {
+        x: 40, y: 300, w: 1000,
+        text: '#FFFFFF', muted: '#FFDDDD'
+    },
+    gradient: {
+        x: 110, y: 290, w: 860,
+        text: '#FFFFFF', muted: '#E0F2FE'
+    },
+    fashion: {
+        x: 180, y: 270, w: 720,
+        text: '#FFFFFF', muted: '#FFF1D6'
+    },
+    showcase: {
+        x: 160, y: 300, w: 760,
+        text: '#FFFFFF', muted: '#BAE6FD'
+    },
+    festival: {
+        x: 80, y: 290, w: 920,
+        text: '#FFFFFF', muted: '#FFE8B0'
+    },
+    pricedrop: {
+        x: 120, y: 280, w: 840,
+        text: '#FFFFFF', muted: '#BBF7D0'
+    }
+};
 
+const layout = layouts[template] || layouts.purple;
+  const posterTextColor = layout.text;
+const posterMutedColor = layout.muted;
+const posterAccentColor = theme.accent;
     status.textContent = 'Generating poster...';
 
     const logoUrl = document.querySelector('.logo img')?.src;
@@ -1584,22 +1671,24 @@ async function generateInstagramPoster() {
 
     // Product image container
 
-    const imageY = 280;
-    const imageH = H - 800;
+   const imageY = layout.y;
+const imageH = H - 520 - imageY;
+const imageX = layout.x;
+const imageW = layout.w;
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(70, imageY, 940, imageH);
+  ctx.fillRect(imageX, imageY, imageW, imageH);
 
     if (productImage) {
 
-        igDrawImage(
-            ctx,
-            productImage,
-            100,
-            imageY + 20,
-            880,
-            imageH - 40
-        );
+    igDrawImage(
+    ctx,
+    productImage,
+    imageX + 30,
+    imageY + 20,
+    imageW - 60,
+    imageH - 40
+);
 
     } else {
 
