@@ -3926,12 +3926,13 @@ app.querySelectorAll('[data-v]').forEach(b => {
 
         const text = lines.join('\n');
 
-        try {
-            await navigator.clipboard.writeText(text);
-            msg('Telegram post copied successfully!');
-        } catch {
-            window.prompt('Copy your Telegram post:', text);
-        }
+        const telegramUrl =
+    'https://t.me/share/url?url=' +
+    encodeURIComponent(url) +
+    '&text=' +
+    encodeURIComponent(text.replace(url, '').trim());
+
+window.open(telegramUrl, '_blank', 'noopener,noreferrer');
     };
 });
 app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(P.find(p=>p.id===b.dataset.e)));
