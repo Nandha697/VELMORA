@@ -1934,9 +1934,20 @@ const okUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'&&CONFIG.allo
 // Price checks older than 30 days are treated as stale; the database has no explicit expiry column.
 const PRICE_CHECK_MAX_AGE_DAYS=30;
 const freshPrice=p=>{if(!p.last_verified)return false;const d=new Date(String(p.last_verified).slice(0,10)+'T00:00:00');if(Number.isNaN(d.getTime()))return false;const age=(Date.now()-d.getTime())/86400000;return age>=-1&&age<=PRICE_CHECK_MAX_AGE_DAYS};
-const verified=p=>!!(p.original_price&&p.last_verified&&p.original_price>p.price&&freshPrice(p));
+const verified = p => !!(
+    p.price_type !== 'starting_from' &&
+    p.original_price &&
+    p.last_verified &&
+    p.original_price > p.price &&
+    freshPrice(p)
+);
 const priceStatus=p=>!p.last_verified?'Price not verified':freshPrice(p)?`Price checked ${String(p.last_verified).slice(0,10)}`:`Price check is over ${PRICE_CHECK_MAX_AGE_DAYS} days old`;
-const pct=p=>Math.round((1-p.price/p.original_price)*100);
+const pct = p =>
+    p.price_type === 'starting_from' ||
+    !p.original_price ||
+    p.original_price <= p.price
+        ? 0
+        : Math.round((1 - p.price / p.original_price) * 100);
 function card(p){
  const ok=p.affiliate_url&&okUrl(p.affiliate_url);
  return `<article class="card dealora-card">
@@ -1944,15 +1955,15 @@ function card(p){
      ${p.image
        ? `<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.replaceWith(document.createTextNode('Image unavailable'))">`
        : `<span class="no-image">Image coming soon</span>`}
-     ${verified(p)?`<span class="off dealora-off">${pct(p)}% OFF</span>`:''}
+    ${p.price_type !== 'starting_from' && verified(p)?`<span class="off dealora-off">${pct(p)}% OFF</span>`:''}
    </a>
    <div class="cb dealora-card-body">
      <h3 class="dealora-product-name">
        <a href="#/p/${esc(p.id)}">${esc(p.name)}</a>
      </h3>
      <div class="pr dealora-price">
-       <span>${inr(p.price)}</span>
-       ${verified(p)?`<s>${inr(p.original_price)}</s>`:''}
+     <span>${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}</span>
+${p.price_type !== 'starting_from' && verified(p)?`<s>${inr(p.original_price)}</s>`:''} 
      </div>
      <div class="ret dealora-retailer">${esc(p.retailer)}</div>
      <div class="ret price-status ${freshPrice(p)?'fresh':'stale'}">${esc(priceStatus(p))}</div>
@@ -4272,7 +4283,7 @@ function updateSearchSuggestions(value){
 }
 function detail(id){const p=P.find(x=>x.id===id&&(x.published||session));if(!p){setTitle('Not found');app.innerHTML=`<div class="note"><h2>Product not found</h2><a class="btn" href="#/">Back home</a></div>`;return}
  setTitle(p.name,p.description?.slice(0,150));const ok=p.affiliate_url&&okUrl(p.affiliate_url);
- app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>
+ app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>
  ${ok?`<a class="btn alt" onclick="trackProductClick(this.dataset.productId)" data-product-id="${esc(p.id)}" href="${esc(p.affiliate_url)}" target="_blank" rel="sponsored noopener noreferrer">View Deal</a>`:`<span class="btn" aria-disabled="true">Link unavailable</span>${session?'<p class="err">Admin notice: this product has no valid affiliate link.</p>':''}`}<button type="button" class="share-product-btn" data-share-id="${esc(p.id)}">↗ Share Product</button>${disc()}</div></section>`;const previous=document.getElementById('product-jsonld');if(previous)previous.remove();const jsonLd=document.createElement('script');jsonLd.id='product-jsonld';jsonLd.type='application/ld+json';const productSchema={'@context':'https://schema.org','@type':'Product',name:p.name,description:p.description||'',image:p.image?[p.image]:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,offers:{'@type':'Offer',price:Number(p.price),priceCurrency:p.currency||'INR',url:location.href}};jsonLd.textContent=JSON.stringify(productSchema);document.head.appendChild(jsonLd)}
 const PAGES={
  about:['About Us','Velmora helps visitors discover products and offers listed with links to third-party retailers. Velmora is a product-discovery and affiliate website; it does not sell, ship or fulfil the products shown. Product information is provided for convenience and should be checked with the retailer before purchase.'],
@@ -4419,8 +4430,12 @@ async function isAdmin(){
     <div class="form">
 
         <h2>📥 Bulk Product Upload</h2>
-
-        <p>Upload multiple products using a CSV file.</p>
+<p>Upload multiple products using a CSV file.</p>
+<p style="font-size:13px;color:#64748b;">
+    Price Type: Use <strong>fixed</strong> for normal prices
+    or <strong>starting_from</strong> for starting prices.
+    Leave empty for Fixed Price.
+</p>
 
         <button type="button" class="btn" id="downloadCSV">
             ⬇ Download CSV Template
@@ -4454,16 +4469,17 @@ async function isAdmin(){
     $('#downloadCSV').onclick = () => {
 
         const headers = [
-            'name',
-            'category',
-            'subcategory',
-            'price',
-            'original_price',
-            'retailer',
-            'image',
-            'description',
-            'affiliate_url'
-        ].join(',');
+    'name',
+    'category',
+    'subcategory',
+    'price',
+    'price_type',
+    'original_price',
+    'retailer',
+    'image',
+    'description',
+    'affiliate_url'
+].join(',');
 
         const blob = new Blob(
             [headers + '\n'],
@@ -4629,7 +4645,14 @@ const subcategory = subcategories[0] || '';
                         errors.push(`Row ${row}: Invalid image URL`);
                         return;
                     }
+const priceType = String(r.price_type || 'fixed')
+    .trim()
+    .toLowerCase();
 
+if (!['fixed', 'starting_from'].includes(priceType)) {
+    errors.push(`${name}: Invalid price type. Use fixed or starting_from.`);
+    return;
+}
                     seen.add(link);
 
                     bulkProducts.push({
@@ -4641,6 +4664,7 @@ const subcategory = subcategories[0] || '';
                        subcategory: subcategory,
 subcategories: subcategories,
                         price: price,
+                     price_type: String(r.price_type || 'fixed').trim().toLowerCase(),
                         original_price: original,
                         currency: 'INR',
                         retailer: retailer,
@@ -4684,7 +4708,7 @@ subcategories: subcategories,
                             <tr>
                                 <td>${esc(p.name)}</td>
                              <td>${esc(getSubcategories(p).join(', '))}</td>
-                                <td>${inr(p.price)}</td>
+                                <td>${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}</td>
                                 <td>${esc(p.retailer)}</td>
                             </tr>
                         `).join('')}
@@ -6154,7 +6178,29 @@ function form(p) {
 <label>Subcategories (Select one or more)
     <div id="subcategoryOptions" class="subcategory-options"></div>
 </label>
- <label>Current price (₹)<input name="price" type="number" min="0" step="1" value="${p.price??''}" required></label><label>Original price (₹, only if verified)<input name="original_price" type="number" min="0" step="1" value="${p.original_price??''}"></label>
+<label>Current price (₹)
+    <input name="price" type="number" min="0" step="1"
+        value="${p.price??''}" required>
+</label>
+
+<label>Price Type
+    <select name="price_type" id="priceType">
+        <option value="fixed"
+            ${p.price_type !== 'starting_from' ? 'selected' : ''}>
+            Fixed Price
+        </option>
+
+        <option value="starting_from"
+            ${p.price_type === 'starting_from' ? 'selected' : ''}>
+            Starting From
+        </option>
+    </select>
+</label>
+
+<label>Original price (₹, only if verified)
+    <input name="original_price" type="number" min="0" step="1"
+        value="${p.original_price??''}">
+</label>
  <label>Retailer<input name="retailer" value="${esc(p.retailer||'')}" required placeholder="Flipkart"></label><label>Last verified<input name="last_verified" type="date" value="${p.last_verified||''}"></label></div>
  <label>Affiliate link (EarnKaro Profit Link, https)<input name="affiliate_url" type="url" value="${esc(p.affiliate_url||'')}"></label>
  <label>Image<input name="file" type="file" accept="image/*"></label><label>Or image URL<input name="image" value="${esc(p.image||'')}"></label>
