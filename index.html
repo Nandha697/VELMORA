@@ -3688,9 +3688,9 @@ function publicSubcategories() {
         });
     });
 
-    return [...m.values()].sort(
-        (a, b) => a.name.localeCompare(b.name)
-    );
+   return [...m.values()]
+    .filter(c => c.n > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function subcategoryLink(name) {
@@ -5635,7 +5635,7 @@ function form(p) {
  $('#ed').innerHTML=`<form class="form" id="pf"><h3>${n?'Add':'Edit'} product</h3>
  <div class="two"><label>Product ID<input name="id" value="${esc(p.id||'')}" ${n?'placeholder="Generating..." readonly':'readonly'} pattern="[a-z0-9\\-]{3,60}" required></label>
  <label>Product Name<input name="name" value="${esc(p.name||'')}" required></label>
- <label>Department<select name="category">${deps.map(d=>`<option ${d===p.category?'selected':''}>${esc(d)}`).join('')}</select></label><label>Subcategories
+<label>Subcategories (Select one or more)
     <div id="subcategoryOptions" class="subcategory-options"></div>
 </label>
  <label>Current price (₹)<input name="price" type="number" min="0" step="1" value="${p.price??''}" required></label><label>Original price (₹, only if verified)<input name="original_price" type="number" min="0" step="1" value="${p.original_price??''}"></label>
@@ -5656,9 +5656,12 @@ const selectedSubcategories =
 const fill = (selected = []) => {
     const container = f.querySelector('#subcategoryOptions');
 
-    const available = C.filter(
-        c => c.department === f.category.value
-    );
+  const available = [...new Map(
+    C.filter(c => c.name)
+        .map(c => [c.name, c])
+).values()].sort(
+    (a, b) => a.name.localeCompare(b.name)
+);
 
     container.innerHTML = available.length
         ? available.map(c => `
@@ -5676,8 +5679,6 @@ const fill = (selected = []) => {
 };
 
 fill(selectedSubcategories);
-
-f.category.onchange = () => fill([]);
 $('#cx').onclick = () => $('#ed').innerHTML = '';
  let saving = false;
 
@@ -5718,7 +5719,7 @@ if (selectedSubs.length === 0) {
 const row = {
   id: getField('id').value,
 name: f.querySelector('[name="name"]').value.trim(),
-  category: getField('category').value,
+ category: C.find(c => c.name === selectedSubs[0])?.department || '',
  subcategory: selectedSubs[0],
 subcategories: selectedSubs,
   price: price,
