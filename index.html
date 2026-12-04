@@ -1981,7 +1981,377 @@ function sorter(l, s) {
   })[s]?.();
   return l;
 }
+// ===== VELMORA FESTIVAL BANNER =====
 
+let festivalBanner = null;
+
+async function loadFestivalBanner() {
+    try {
+        const { data, error } = await sb
+            .from('festival_banner')
+            .select('*')
+            .eq('id', 1)
+            .maybeSingle();
+
+        festivalBanner = error ? null : data;
+
+    } catch (error) {
+        festivalBanner = null;
+        console.warn('Festival banner unavailable:', error);
+    }
+}
+
+function getFestivalBanner() {
+
+    const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(new Date());
+
+    const date = Object.fromEntries(
+        parts.map(p => [p.type, p.value])
+    );
+
+    const today = `${date.year}-${date.month}-${date.day}`;
+
+    const b = festivalBanner;
+
+    if (
+        b &&
+        b.enabled &&
+        (!b.start_date || today >= b.start_date) &&
+        (!b.end_date || today <= b.end_date)
+    ) {
+        return b;
+    }
+
+    return {
+        title: "🔥 Today's Best Offers",
+        description: "Discover amazing deals and discounts!",
+        background_start: "#6C3BFF",
+        background_end: "#382078",
+        text_color: "#FFFFFF"
+    };
+}
+function openFestivalSettings() {
+    const b = festivalBanner || {};
+
+    document.getElementById('festivalSettingsPanel').innerHTML = `
+        <section class="form">
+
+            <h2>🎉 Festival Banner Settings</h2>
+
+            <label>Festival Preset
+                <select id="festivalPreset" onchange="applyFestivalPreset()">
+                    <option value="">Custom Offer</option>
+                    <option value="pongal">🌾 Pongal</option>
+                    <option value="diwali">🪔 Diwali</option>
+                    <option value="christmas">🎄 Christmas</option>
+                    <option value="newyear">🎉 New Year</option>
+                    <option value="independence">🇮🇳 Independence Day</option>
+                    <option value="flash">⚡ Flash Sale</option>
+                    <option value="summer">☀️ Summer Sale</option>
+                    <option value="weekend">🔥 Weekend Sale</option>
+                </select>
+            </label>
+
+            <label>Banner Title
+                <input id="festivalTitle"
+                    maxlength="80"
+                    value="${esc(b.title || '')}">
+            </label>
+
+            <label>Offer Description
+                <textarea id="festivalDescription"
+                    maxlength="200">${esc(b.description || '')}</textarea>
+            </label>
+
+            <div class="two">
+                <label>Background Colour 1
+                    <input type="color" id="festivalBgStart"
+                        value="${bannerColor(b.background_start, '#6C3BFF')}">
+                </label>
+
+                <label>Background Colour 2
+                    <input type="color" id="festivalBgEnd"
+                        value="${bannerColor(b.background_end, '#382078')}">
+                </label>
+            </div>
+
+            <label>Text Colour
+                <input type="color" id="festivalTextColor"
+                    value="${bannerColor(b.text_color, '#FFFFFF')}">
+            </label>
+
+            <div class="two">
+                <label>Start Date
+                    <input type="date" id="festivalStart"
+                        value="${esc(b.start_date || '')}">
+                </label>
+
+                <label>End Date
+                    <input type="date" id="festivalEnd"
+                        value="${esc(b.end_date || '')}">
+                </label>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:10px;">
+                <input type="checkbox" id="festivalEnabled"
+                    ${b.enabled ? 'checked' : ''}>
+                Enable Festival Banner
+            </label>
+
+            <h3>Live Preview</h3>
+
+            <div id="festivalPreview"
+                style="padding:35px;text-align:center;border-radius:20px;">
+            </div>
+
+            <div class="toolbar">
+                <button type="button" class="btn"
+                    id="saveFestivalBanner" onclick="saveFestivalBanner()">
+                    💾 Save & Publish
+                </button>
+
+                <button type="button" class="btn ghost"
+                    onclick="document.getElementById('festivalSettingsPanel').innerHTML=''">
+                    ✕ Close
+                </button>
+            </div>
+
+            <p id="festivalStatus" role="status"></p>
+        </section>
+    `;
+
+    [
+        'festivalTitle',
+        'festivalDescription',
+        'festivalBgStart',
+        'festivalBgEnd',
+        'festivalTextColor'
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener('input', updateFestivalPreview);
+
+    });
+
+    updateFestivalPreview();
+}
+  // ===== FESTIVAL BANNER PRESETS =====
+
+const FESTIVAL_PRESETS = {
+
+    pongal: {
+        title: "🌾 Pongal Mega Sale",
+        description: "Celebrate Pongal with exciting deals and big savings!",
+        bgStart: "#15803D",
+        bgEnd: "#CA8A04",
+        textColor: "#FFFFFF"
+    },
+
+    diwali: {
+        title: "🪔 Diwali Dhamaka Sale",
+        description: "Light up your celebrations with amazing offers!",
+        bgStart: "#EA580C",
+        bgEnd: "#7C2D12",
+        textColor: "#FFFFFF"
+    },
+
+    christmas: {
+        title: "🎄 Christmas Special Sale",
+        description: "Unwrap exciting deals this Christmas!",
+        bgStart: "#B91C1C",
+        bgEnd: "#166534",
+        textColor: "#FFFFFF"
+    },
+
+    newyear: {
+        title: "🎉 New Year Mega Sale",
+        description: "New Year. New Deals. Bigger Savings!",
+        bgStart: "#111827",
+        bgEnd: "#854D0E",
+        textColor: "#FFFFFF"
+    },
+
+    independence: {
+        title: "🇮🇳 Independence Day Sale",
+        description: "Celebrate freedom with incredible savings!",
+        bgStart: "#EA580C",
+        bgEnd: "#15803D",
+        textColor: "#FFFFFF"
+    },
+
+    flash: {
+        title: "⚡ Flash Sale",
+        description: "Limited-time deals. Grab them before they're gone!",
+        bgStart: "#DC2626",
+        bgEnd: "#F97316",
+        textColor: "#FFFFFF"
+    },
+
+    summer: {
+        title: "☀️ Summer Special Sale",
+        description: "Hot summer deals at cool prices!",
+        bgStart: "#F97316",
+        bgEnd: "#FACC15",
+        textColor: "#241757"
+    },
+
+    weekend: {
+        title: "🔥 Weekend Mega Offers",
+        description: "Make your weekend better with exciting discounts!",
+        bgStart: "#6C3BFF",
+        bgEnd: "#241757",
+        textColor: "#FFFFFF"
+    }
+
+};
+
+function applyFestivalPreset() {
+
+    const key = document.getElementById('festivalPreset').value;
+
+    const preset = FESTIVAL_PRESETS[key];
+
+    if (!preset) return;
+
+    document.getElementById('festivalTitle').value = preset.title;
+
+    document.getElementById('festivalDescription').value = preset.description;
+
+    document.getElementById('festivalBgStart').value = preset.bgStart;
+
+    document.getElementById('festivalBgEnd').value = preset.bgEnd;
+
+    document.getElementById('festivalTextColor').value = preset.textColor;
+updateFestivalPreview();
+}
+  // ===== FESTIVAL BANNER LIVE PREVIEW =====
+
+function updateFestivalPreview() {
+
+    const preview = document.getElementById('festivalPreview');
+
+    if (!preview) return;
+
+    const title = document.getElementById('festivalTitle').value;
+
+    const description = document.getElementById('festivalDescription').value;
+
+    const bgStart = document.getElementById('festivalBgStart').value;
+
+    const bgEnd = document.getElementById('festivalBgEnd').value;
+
+    const textColor = document.getElementById('festivalTextColor').value;
+
+    preview.style.background = `linear-gradient(145deg, ${bgStart}, ${bgEnd})`;
+
+    preview.innerHTML = `
+        <img
+            src="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg"
+            alt="Velmora Logo"
+            class="hero-logo"
+        >
+
+        <h3 style="color:${textColor};font-size:28px;margin:16px 0 10px;">
+            ${esc(title || "Today's Best Offers")}
+        </h3>
+
+        <p style="color:${textColor};font-size:16px;margin:0;">
+            ${esc(description)}
+        </p>
+    `;
+}
+  // ===== SAVE FESTIVAL BANNER =====
+
+async function saveFestivalBanner() {
+
+    const status = document.getElementById('festivalStatus');
+    const button = document.getElementById('saveFestivalBanner');
+
+    const title = document.getElementById('festivalTitle').value.trim();
+
+    const description = document.getElementById('festivalDescription').value.trim();
+
+    const startDate = document.getElementById('festivalStart').value || null;
+
+    const endDate = document.getElementById('festivalEnd').value || null;
+
+    if (!title) {
+        status.style.color = '#DC2626';
+        status.textContent = 'Please enter a banner title.';
+        return;
+    }
+
+    if (startDate && endDate && startDate > endDate) {
+        status.style.color = '#DC2626';
+        status.textContent = 'End date must be after or equal to start date.';
+        return;
+    }
+
+    const bannerData = {
+        id: 1,
+        title: title,
+        description: description,
+        background_start: document.getElementById('festivalBgStart').value,
+        background_end: document.getElementById('festivalBgEnd').value,
+        text_color: document.getElementById('festivalTextColor').value,
+        start_date: startDate,
+        end_date: endDate,
+        enabled: document.getElementById('festivalEnabled').checked,
+        updated_at: new Date().toISOString()
+    };
+
+    button.disabled = true;
+    button.textContent = 'Saving...';
+
+    status.style.color = '#6C3BFF';
+    status.textContent = 'Saving festival banner...';
+
+    try {
+
+        const { data, error } = await sb
+            .from('festival_banner')
+            .upsert(bannerData, { onConflict: 'id' })
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        festivalBanner = data;
+
+        status.style.color = '#16A34A';
+        status.textContent = 'Festival banner saved successfully!';
+
+    } catch (error) {
+
+        status.style.color = '#DC2626';
+        status.textContent = 'Error: ' + error.message;
+
+        console.error('Festival banner save error:', error);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = '💾 Save & Publish';
+
+    }
+}
+  // ===== FESTIVAL BANNER GLOBAL FUNCTIONS =====
+
+window.openFestivalSettings = openFestivalSettings;
+window.applyFestivalPreset = applyFestivalPreset;
+window.updateFestivalPreview = updateFestivalPreview;
+window.saveFestivalBanner = saveFestivalBanner;
+  
+function bannerColor(value, fallback) {
+    return /^#[0-9a-fA-F]{6}$/.test(value || '')
+        ? value
+        : fallback;
+}
 async function load() {
   if (!sb) {
     app.innerHTML = `<div class="note">
@@ -2009,9 +2379,10 @@ async function load() {
 
   const { data } = await sb.auth.getSession();
   session = data.session;
+await loadFestivalBanner();
 
-  buildMenu();
-  return true;
+buildMenu();
+return true;
 }
 const pub=()=>P.filter(p=>p.published);
   // ===== VELMORA INSTAGRAM POST GENERATOR =====
@@ -3706,6 +4077,7 @@ function buildMenu() {
         `).join('') || '<span>No subcategories yet</span>';
 }
 function home(){
+  const banner = getFestivalBanner();
  setTitle('');const l=pub(),d=depts(),feat=l.filter(p=>p.featured).slice(0,8);
  app.innerHTML=`<div class="hero">
   <div>
@@ -3714,14 +4086,22 @@ function home(){
     <p>Discover hand-picked products, compare prices and find great deals from Indian retailers—all in one place.</p>
     <a class="btn" href="#/all">Explore Deals →</a>
   </div>
-  <div class="hero-visual">
+  <div class="hero-v<div class="hero-visual"
+     style="background:linear-gradient(145deg,
+     ${bannerColor(banner.background_start, '#6C3BFF')},
+     ${bannerColor(banner.background_end, '#382078')});">isual">
     <div class="hero-offer">
   <img
     class="hero-logo"
     src="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg"
     alt="Velmora Logo">
-  <h3>Shop Smart.</h3>
-  <p>Discover your next favourite find.</p>
+<h3 style="color:${bannerColor(banner.text_color, '#FFFFFF')}">
+    ${esc(banner.title)}
+</h3>
+
+<p style="color:${bannerColor(banner.text_color, '#FFFFFF')}">
+    ${esc(banner.description)}
+</p>
 </div>
   </div>
 </div>
@@ -5089,6 +5469,11 @@ async function analyticsDashboard() {
   $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {data,error}=await sb.auth.signInWithPassword({email:f.e.value,password:f.p.value});if(error)return $('#le').textContent=error.message;session=data.session;route()};return}
  if(!await isAdmin()){app.innerHTML=`<div class="note err">This account is not an administrator.</div><button class="btn" id="lo">Log out</button>`;$('#lo').onclick=out;return}
  app.innerHTML=`<section><div class="toolbar"><h2 style="margin:0;flex:1">Admin dashboard</h2><button class="btn alt" id="nw">Add product</button>
+<button class="btn alt" id="festivalSettings"
+    onclick="openFestivalSettings()"
+    style="background:#EA580C;color:white;">
+    🎉 Festival Banner
+</button>
 <button class="btn alt" id="salesDashboard"
     style="background:#16803c;color:white;">
     💰 Sales & Earnings
@@ -5150,7 +5535,7 @@ style="background:#16803c;color:white;">
         <option value="30days">Older Than 30 Days</option>
     </select>
 </div>
-
+<div id="festivalSettingsPanel"></div>
 <div id="ed"></div>
  <div class="tw"><table><tr><th><input type="checkbox" id="selectAll" aria-label="Select all visible products"></th><th>Name</th><th>Category</th><th>Price</th><th>Link</th><th>Status</th><th>Last Verified</th><th>Actions</th></tr>${P.map(p=>`<tr data-verified="${esc(String(p.last_verified || '').slice(0,10))}"><td>
     <input type="checkbox"
