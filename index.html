@@ -4076,6 +4076,52 @@ function buildMenu() {
             </a>
         `).join('') || '<span>No subcategories yet</span>';
 }
+  function subcategoriesPage() {
+
+    const subs = publicSubcategories();
+
+    app.innerHTML = `
+        <section style="padding:24px 0;">
+
+            <h1>Explore Deals</h1>
+
+            <p style="color:#64748b;margin-bottom:24px;">
+                Browse subcategories and discover amazing deals.
+            </p>
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+                gap:16px;
+            ">
+
+                ${subs.map(c => `
+                    <a href="${subcategoryLink(c.name)}"
+                        style="
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            min-height:90px;
+                            padding:20px;
+                            background:#ffffff;
+                            border:1px solid #e5e7eb;
+                            border-radius:16px;
+                            text-decoration:none;
+                            color:#241757;
+                            font-weight:600;
+                            text-align:center;
+                        ">
+
+                        ${esc(c.name)}
+
+                    </a>
+                `).join('')}
+
+            </div>
+
+        </section>
+    `;
+}
 function home(){
   const banner = getFestivalBanner();
  setTitle('');const l=pub(),d=depts(),feat=l.filter(p=>p.featured).slice(0,8);
@@ -4084,8 +4130,8 @@ function home(){
     <span class="hero-badge">✨ YOUR SMART SHOPPING DESTINATION</span>
     <h1>Find the deal.<b>Love the savings.</b></h1>
     <p>Discover hand-picked products, compare prices and find great deals from Indian retailers—all in one place.</p>
-    <a class="btn" href="#/all">Explore Deals →</a>
-  </div>
+   <a class="btn" href="#/subcategories">Explore Deals →</a>
+</div>
  <div class="hero-visual"
      style="background:linear-gradient(145deg,
      ${bannerColor(banner.background_start, '#6C3BFF')},
@@ -6176,6 +6222,7 @@ async function route(){
  if(!a)return home();
  if(a==='admin')return admin();
  if(a==='all')return list('All products',l);
+  if(a==='subcategories')return subcategoriesPage();
  if(a==='deals')return list("Today's deals",l.filter(p=>verified(p)&&freshPrice(p)).sort((x,y)=>pct(y)-pct(x)),'<p class="ret">Only products with a recent price check and a higher original price are shown. Confirm all prices on the retailer website.</p>');
  if(a==='trending')return list('Trending products',l.filter(p=>p.featured));
  if(a==='budget')return list('Under '+inr(+b),l.filter(p=>p.price<=+b));
