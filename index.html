@@ -4112,7 +4112,7 @@ function home(){
         ${publicSubcategories().map(c => `
             <a class="dept" href="${esc(subcategoryLink(c.name))}">
                 ${esc(c.name)}
-                <small>${c.n} products</small>
+
             </a>
         `).join('') || '<div class="note">No subcategories available.</div>'}
     </div>
