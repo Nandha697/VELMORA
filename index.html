@@ -1229,6 +1229,122 @@ a:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+  /* ===== VELMORA SUBCATEGORY MENU ===== */
+
+#dd {
+    width: min(620px, 90vw);
+    max-height: 65vh;
+    overflow-y: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #6C3BFF #F0EAFF;
+}
+
+#dd a {
+    display: block;
+    padding: 12px;
+    background: #F8F7FF;
+    color: #241757;
+    border: 1px solid #E5DFFF;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    transition: all 0.2s ease;
+}
+
+#dd a:hover {
+    background: #6C3BFF;
+    color: #FFFFFF;
+    border-color: #6C3BFF;
+}
+
+/* Mobile menu */
+
+@media (max-width: 899px) {
+    #dd {
+        width: 100%;
+        max-height: 50vh;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+    }
+
+    #dd a {
+        font-size: 13px;
+        padding: 10px;
+    }
+}
+  /* ===== VELMORA HOMEPAGE SUBCATEGORIES ===== */
+
+.depts {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.dept {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 85px;
+    padding: 14px 10px;
+    background: #FFFFFF;
+    border: 1px solid #E5DFFF;
+    border-radius: 14px;
+    color: #241757;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    transition: all 0.25s ease;
+}
+
+.dept small {
+    margin-top: 6px;
+    color: #70688F;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dept:hover {
+    background: #F0EAFF;
+    border-color: #6C3BFF;
+    color: #6C3BFF;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(108,59,255,.12);
+}
+
+/* Tablet */
+
+@media (max-width: 1000px) {
+    .depts {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .depts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .dept {
+        min-height: 75px;
+        padding: 10px 6px;
+        font-size: 12px;
+    }
+
+    .dept small {
+        font-size: 10px;
+    }
+}
 </style>
 <link rel="icon" type="image/jpeg" href="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 </head><body>
@@ -1239,7 +1355,7 @@ a:focus-visible {
 </a>
  <div class="search"><input id="q" type="search" placeholder="Search products, brands or retailers" aria-label="Search products, brands or retailers" autocomplete="off" list="qsuggestions"><datalist id="qsuggestions"></datalist><button id="qc" aria-label="Clear search" hidden>✕</button></div>
  <button class="burger" id="bg" aria-label="Menu" aria-expanded="false">Menu</button>
- <nav id="nav"><a href="#/">Home</a><div class="menu" id="dm"><button id="dmb" aria-haspopup="true">Departments ▾</button><div class="dd" id="dd"></div></div><a href="#/deals">Today's Deals</a><a href="#/trending">Trending</a></nav>
+ <nav id="nav"><a href="#/">Home</a><div class="menu" id="dm"><button id="dmb" aria-haspopup="true">Subcategories ▾</button><div class="dd" id="dd"></div></div><a href="#/deals">Today's Deals</a><a href="#/trending">Trending</a></nav>
 </div></header>
 <main id="app" class="wrap" aria-live="polite"></main>
   <!-- VELMORA INSTAGRAM POST GENERATOR -->
@@ -3551,7 +3667,44 @@ document.addEventListener('click', function(event) {
         : (p.subcategory ? [p.subcategory] : []);
 }
 function depts(){const m={};C.forEach(c=>{const n=pub().filter(p=>getSubcategories(p).includes(c.name)&&p.category===c.department).length;if(n||c.always_visible)(m[c.department]??=[]).push({...c,n})});return m}
-function buildMenu(){const d=depts();$('#dd').innerHTML=Object.keys(d).map(k=>`<div><h4><a href="#/d/${slug(k)}">${esc(k)}</a></h4>${d[k].map(c=>`<a href="#/c/${slug(c.name)}">${esc(c.name)}</a>`).join('')}</div>`).join('')||'<span>No categories yet</span>'}
+function publicSubcategories() {
+    const m = new Map();
+
+    C.forEach(c => {
+        if (c.name && !m.has(c.name)) {
+            m.set(c.name, { name: c.name, n: 0 });
+        }
+    });
+
+    pub().forEach(p => {
+        new Set(getSubcategories(p)).forEach(name => {
+            if (!name) return;
+
+            if (!m.has(name)) {
+                m.set(name, { name, n: 0 });
+            }
+
+            m.get(name).n++;
+        });
+    });
+
+    return [...m.values()].sort(
+        (a, b) => a.name.localeCompare(b.name)
+    );
+}
+
+function subcategoryLink(name) {
+    return '#/sub/' + encodeURIComponent(name);
+}
+
+function buildMenu() {
+    $('#dd').innerHTML = publicSubcategories()
+        .map(c => `
+            <a href="${esc(subcategoryLink(c.name))}">
+                ${esc(c.name)}
+            </a>
+        `).join('') || '<span>No subcategories yet</span>';
+}
 function home(){
  setTitle('');const l=pub(),d=depts(),feat=l.filter(p=>p.featured).slice(0,8);
  app.innerHTML=`<div class="hero">
@@ -3572,7 +3725,18 @@ function home(){
 </div>
   </div>
 </div>
- <section><h2>Departments</h2><div class="depts">${Object.keys(d).map(k=>`<a class="dept" href="#/d/${slug(k)}">${esc(k)}<small>${l.filter(p=>p.category===k).length} products</small></a>`).join('')||'<div class="note">Departments appear once products are added.</div>'}</div></section>
+<section>
+    <h2>Shop by Subcategory</h2>
+
+    <div class="depts">
+        ${publicSubcategories().map(c => `
+            <a class="dept" href="${esc(subcategoryLink(c.name))}">
+                ${esc(c.name)}
+                <small>${c.n} products</small>
+            </a>
+        `).join('') || '<div class="note">No subcategories available.</div>'}
+    </div>
+</section>
  ${feat.length?`<section><h2>Trending products</h2>${grid(feat)}</section>`:''}
  <section><h2>Latest additions</h2>${grid(l.slice(0,8))}</section>
  <section><h2>Browse by budget</h2><div class="chips">${CONFIG.budgets.map(b=>`<a class="chip" href="#/budget/${b}">Under ${inr(b)}</a>`).join('')}</div></section>
@@ -5630,7 +5794,19 @@ async function route(){
  if(a==='trending')return list('Trending products',l.filter(p=>p.featured));
  if(a==='budget')return list('Under '+inr(+b),l.filter(p=>p.price<=+b));
  if(a==='d'){const D=[...new Set(C.map(c=>c.department))].find(d=>slug(d)===b);return D?list(D,l.filter(p=>p.category===D)):detail('')}
- if(a==='c'){const c=C.find(c=>slug(c.name)===b);return c?list(c.name,l.filter(p=>getSubcategories(p).includes(c.name)&&p.category===c.department)):detail('')}
+if(a === 'sub') {
+    let name;
+
+    try {
+        name = decodeURIComponent(b || '');
+    } catch {
+        return detail('');
+    }
+
+    return publicSubcategories().some(c => c.name === name)
+        ? list(name, l.filter(p => getSubcategories(p).includes(name)))
+        : detail('');
+}
  if(a==='p')return detail(b);
  if(a==='page'&&PAGES[b]){setTitle(PAGES[b][0]);app.innerHTML=`<section><h2>${esc(PAGES[b][0])}</h2><div class="page-copy">${esc(PAGES[b][1])}</div></section>${disc()}`;return}
  detail('')}
