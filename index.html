@@ -6233,14 +6233,27 @@ function form(p) {
 </label>
  <label>Retailer<input name="retailer" value="${esc(p.retailer||'')}" required placeholder="Flipkart"></label><label>Last verified<input name="last_verified" type="date" value="${p.last_verified||''}"></label></div>
  <label>Affiliate link (EarnKaro Profit Link, https)<input name="affiliate_url" type="url" value="${esc(p.affiliate_url||'')}"></label>
- <label>Original Retailer Product URL
+<label>Original Retailer Product URL
     <input
         name="retailer_url"
         type="url"
-        placeholder="https://www.flipkart.com/..."
+        placeholder="https://www.myntra.com/..."
         value="${esc(p.retailer_url || '')}"
     >
 </label>
+
+<button
+    type="button"
+    class="chip"
+    id="generateAffiliateBtn"
+>
+    ⚡ Generate Affiliate Link
+</button>
+
+<div id="affiliateGenerateStatus"
+     style="font-size:13px;"
+     aria-live="polite">
+</div>
 
 <label>
     <span>
@@ -6257,7 +6270,84 @@ function form(p) {
  <label><span><input type="checkbox" name="featured" ${p.featured?'checked':''}> Featured (Trending)</span></label><label><span><input type="checkbox" name="published" ${p.published?'checked':''}> Published</span></label>
  <div><button class="btn">Save product</button> <button type="button" class="btn ghost" id="cx">Cancel</button></div></form>`;
  const f = $('#pf');
+const generateBtn = f.querySelector('#generateAffiliateBtn');
+const generateStatus = f.querySelector('#affiliateGenerateStatus');
 
+generateBtn.onclick = async () => {
+
+    const retailerInput = f.elements.namedItem('retailer_url');
+    const affiliateInput = f.elements.namedItem('affiliate_url');
+    const retailerUrl = retailerInput.value.trim();
+
+    generateStatus.className = 'err';
+
+    if (!retailerUrl) {
+        generateStatus.textContent = 'Please enter a retailer product URL.';
+        return;
+    }
+
+    try {
+        const url = new URL(retailerUrl);
+
+        if (url.protocol !== 'https:') {
+            throw new Error();
+        }
+    } catch {
+        generateStatus.textContent = 'Please enter a valid HTTPS URL.';
+        return;
+    }
+
+    generateBtn.disabled = true;
+    generateBtn.textContent = '⏳ Generating...';
+
+    generateStatus.className = '';
+    generateStatus.textContent = 'Connecting to EarnKaro...';
+
+    try {
+
+        const { data, error } = await sb.functions.invoke(
+            'quick-handler',
+            {
+                body: {
+                    retailer_url: retailerUrl
+                }
+            }
+        );
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        if (!data?.success || !data?.affiliate_url) {
+            throw new Error('Affiliate link generation failed.');
+        }
+
+        if (!okUrl(data.affiliate_url)) {
+            throw new Error('Generated affiliate domain is not approved.');
+        }
+
+        if (retailerInput.value.trim() !== retailerUrl) {
+            throw new Error('Retailer URL changed. Please generate again.');
+        }
+
+        affiliateInput.value = data.affiliate_url;
+
+        generateStatus.className = 'ok';
+        generateStatus.textContent =
+            '✓ Affiliate link generated successfully!';
+
+    } catch (error) {
+
+        generateStatus.className = 'err';
+        generateStatus.textContent = error.message;
+
+    } finally {
+
+        generateBtn.disabled = false;
+        generateBtn.textContent = '⚡ Generate Affiliate Link';
+
+    }
+};
 
 const selectedSubcategories =
     Array.isArray(p.subcategories) && p.subcategories.length
