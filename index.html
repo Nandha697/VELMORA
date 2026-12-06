@@ -6366,13 +6366,34 @@ tracking_enabled: trackingEnabled,
   featured: getField('featured').checked,
   published: getField('published').checked
 };
-          const { error } = n
-            ? await sb.from('products').insert(row)
-            : await sb.from('products').update(row).eq('id', p.id);
+         const { data, error } = n
+    ? await sb.from('products')
+        .insert(row)
+        .select('id, retailer_url, tracking_enabled')
+        .single()
+    : await sb.from('products')
+        .update(row)
+        .eq('id', p.id)
+        .select('id, retailer_url, tracking_enabled')
+        .single();
 
-        if (error) {
-            return msg(error.message, 1);
-        }
+if (error) {
+    console.error('Product save error:', error);
+    return msg(error.message, 1);
+}
+
+if (!data) {
+    return msg('Product was not saved.', 1);
+}
+
+if (
+    data.tracking_enabled !== trackingEnabled ||
+    data.retailer_url !== (retailerUrl || null)
+) {
+    return msg('Tracking settings were not saved correctly.', 1);
+}
+
+console.log('Saved tracking settings:', data);
 
         await load();
         admin();
