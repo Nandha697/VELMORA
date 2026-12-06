@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta name="cuelinks-verification" content ="VERIFY-CL-MREJUN">
+  <meta name="mitgo-verification" content="1965d968-d69c-4409-862c-cb8348d6f5c6" />
   <meta name="google-site-verification" content="NFN-Xr6RSWwy3Ie1uLMtSluoG33zTT0ezNhi_CjHytM" />
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1948,6 +1949,24 @@ const pct = p =>
     p.original_price <= p.price
         ? 0
         : Math.round((1 - p.price / p.original_price) * 100);
+  function stockBadge(p) {
+
+    if (p.stock_status === 'out_of_stock') {
+        return `<div style="color:#DC2626;font-size:13px;font-weight:700;">
+            🔴 Out of Stock
+        </div>`;
+    }
+
+    if (p.stock_status === 'in_stock') {
+        return `<div style="color:#16A34A;font-size:13px;font-weight:700;">
+            🟢 In Stock
+        </div>`;
+    }
+
+    return `<div style="color:#70688F;font-size:12px;">
+        Availability Not Verified
+    </div>`;
+}
 function card(p){
  const ok=p.affiliate_url&&okUrl(p.affiliate_url);
  return `<article class="card dealora-card">
@@ -1966,8 +1985,14 @@ function card(p){
 ${p.price_type !== 'starting_from' && verified(p)?`<s>${inr(p.original_price)}</s>`:''} 
      </div>
      <div class="ret dealora-retailer">${esc(p.retailer)}</div>
+     ${stockBadge(p)}
      <div class="ret price-status ${freshPrice(p)?'fresh':'stale'}">${esc(priceStatus(p))}</div>
-     ${ok
+    ${p.stock_status === 'out_of_stock'
+    ? `<span class="btn dealora-deal-disabled"
+             aria-disabled="true">
+             Out of Stock
+       </span>`
+    : ok
        ? `<a class="btn alt dealora-deal-btn" onclick="trackProductClick(this.dataset.productId)" data-product-id="${esc(p.id)}" href="${esc(p.affiliate_url)}" target="_blank" rel="sponsored noopener noreferrer">${freshPrice(p)?'View Deal':'Check Current Price'} <span aria-hidden="true">→</span></a>`
        : `<span class="btn dealora-deal-disabled" aria-disabled="true">Link unavailable</span>`}
      <button type="button" class="share-product-btn" data-share-id="${esc(p.id)}" aria-label="Share ${esc(p.name)}">↗ Share Product</button>
@@ -4283,8 +4308,13 @@ function updateSearchSuggestions(value){
 }
 function detail(id){const p=P.find(x=>x.id===id&&(x.published||session));if(!p){setTitle('Not found');app.innerHTML=`<div class="note"><h2>Product not found</h2><a class="btn" href="#/">Back home</a></div>`;return}
  setTitle(p.name,p.description?.slice(0,150));const ok=p.affiliate_url&&okUrl(p.affiliate_url);
- app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>
- ${ok?`<a class="btn alt" onclick="trackProductClick(this.dataset.productId)" data-product-id="${esc(p.id)}" href="${esc(p.affiliate_url)}" target="_blank" rel="sponsored noopener noreferrer">View Deal</a>`:`<span class="btn" aria-disabled="true">Link unavailable</span>${session?'<p class="err">Admin notice: this product has no valid affiliate link.</p>':''}`}<button type="button" class="share-product-btn" data-share-id="${esc(p.id)}">↗ Share Product</button>${disc()}</div></section>`;const previous=document.getElementById('product-jsonld');if(previous)previous.remove();const jsonLd=document.createElement('script');jsonLd.id='product-jsonld';jsonLd.type='application/ld+json';const productSchema={'@context':'https://schema.org','@type':'Product',name:p.name,description:p.description||'',image:p.image?[p.image]:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,offers:{'@type':'Offer',price:Number(p.price),priceCurrency:p.currency||'INR',url:location.href}};jsonLd.textContent=JSON.stringify(productSchema);document.head.appendChild(jsonLd)}
+ app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>${stockBadge(p)}
+${p.stock_status === 'out_of_stock'
+? `<span class="btn" aria-disabled="true"
+    style="background:#DC2626;color:white;">
+    Out of Stock
+   </span>`
+: ok?`<a class="btn alt"onclick="trackProductClick(this.dataset.productId)" data-product-id="${esc(p.id)}" href="${esc(p.affiliate_url)}" target="_blank" rel="sponsored noopener noreferrer">View Deal</a>`:`<span class="btn" aria-disabled="true">Link unavailable</span>${session?'<p class="err">Admin notice: this product has no valid affiliate link.</p>':''}`}<button type="button" class="share-product-btn" data-share-id="${esc(p.id)}">↗ Share Product</button>${disc()}</div></section>`;const previous=document.getElementById('product-jsonld');if(previous)previous.remove();const jsonLd=document.createElement('script');jsonLd.id='product-jsonld';jsonLd.type='application/ld+json';const productSchema={'@context':'https://schema.org','@type':'Product',name:p.name,description:p.description||'',image:p.image?[p.image]:undefined,brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,offers:{'@type':'Offer',price:Number(p.price),priceCurrency:p.currency||'INR',url:location.href}};jsonLd.textContent=JSON.stringify(productSchema);document.head.appendChild(jsonLd)}
 const PAGES={
  about:['About Us','Velmora helps visitors discover products and offers listed with links to third-party retailers. Velmora is a product-discovery and affiliate website; it does not sell, ship or fulfil the products shown. Product information is provided for convenience and should be checked with the retailer before purchase.'],
  contact:['Contact',`For website questions or corrections, email ${CONFIG.contact}. When reporting a listing, include the product name and link so we can identify it.`],
@@ -6203,6 +6233,25 @@ function form(p) {
 </label>
  <label>Retailer<input name="retailer" value="${esc(p.retailer||'')}" required placeholder="Flipkart"></label><label>Last verified<input name="last_verified" type="date" value="${p.last_verified||''}"></label></div>
  <label>Affiliate link (EarnKaro Profit Link, https)<input name="affiliate_url" type="url" value="${esc(p.affiliate_url||'')}"></label>
+ <label>Original Retailer Product URL
+    <input
+        name="retailer_url"
+        type="url"
+        placeholder="https://www.flipkart.com/..."
+        value="${esc(p.retailer_url || '')}"
+    >
+</label>
+
+<label>
+    <span>
+        <input
+            type="checkbox"
+            name="tracking_enabled"
+            ${p.tracking_enabled ? 'checked' : ''}
+        >
+        Enable Automatic Price & Stock Tracking
+    </span>
+</label>
  <label>Image<input name="file" type="file" accept="image/*"></label><label>Or image URL<input name="image" value="${esc(p.image||'')}"></label>
  <label>Description<textarea name="description" rows="3">${esc(p.description||'')}</textarea></label>
  <label><span><input type="checkbox" name="featured" ${p.featured?'checked':''}> Featured (Trending)</span></label><label><span><input type="checkbox" name="published" ${p.published?'checked':''}> Published</span></label>
@@ -6256,7 +6305,28 @@ f.onsubmit = async e => {
     saveBtn.textContent = 'Saving...';
 
     try {const u = f.elements.namedItem('affiliate_url')?.value?.trim() || '';if(u&&!okUrl(u))return msg('Affiliate link must be https and on an approved domain (CONFIG.allowedHosts).',1);
- const price = Number(f.elements.namedItem('price')?.value || 0);
+ const retailerUrl = f.elements
+    .namedItem('retailer_url').value.trim();
+
+const trackingEnabled = f.elements
+    .namedItem('tracking_enabled').checked;
+
+if (retailerUrl) {
+    try {
+        const parsedUrl = new URL(retailerUrl);
+
+        if (parsedUrl.protocol !== 'https:') {
+            return msg('Retailer URL must use HTTPS.', 1);
+        }
+    } catch {
+        return msg('Invalid retailer product URL.', 1);
+    }
+}
+
+if (trackingEnabled && !retailerUrl) {
+    return msg('Enter the original retailer URL to enable tracking.', 1);
+}
+         const price = Number(f.elements.namedItem('price')?.value || 0);
 const originalValue = f.elements.namedItem('original_price')?.value;
 const op = originalValue ? Number(originalValue) : null;if(op!==null&&op<=price)return msg('Original price must be higher than current price, or leave it empty.',1);
  let image = f.elements.namedItem('image')?.value?.trim() || null;
@@ -6289,7 +6359,9 @@ subcategories: selectedSubs,
   retailer: getField('retailer').value.trim(),
   image: image,
   description: getField('description').value.trim(),
-  affiliate_url: u || null,
+affiliate_url: u || null,
+retailer_url: retailerUrl || null,
+tracking_enabled: trackingEnabled,
   last_verified: getField('last_verified').value || null,
   featured: getField('featured').checked,
   published: getField('published').checked
