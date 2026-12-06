@@ -6314,9 +6314,29 @@ generateBtn.onclick = async () => {
             }
         );
 
-        if (error) {
-            throw new Error(error.message);
-        }
+       if (error) {
+
+    let message = error.message;
+
+    if (error.context instanceof Response) {
+
+        const details = await error.context
+            .json()
+            .catch(() => null);
+
+        message = details?.error ||
+                  details?.message ||
+                  message;
+
+        console.error(
+            'Affiliate API Error:',
+            error.context.status,
+            details
+        );
+    }
+
+    throw new Error(message);
+}
 
         if (!data?.success || !data?.affiliate_url) {
             throw new Error('Affiliate link generation failed.');
