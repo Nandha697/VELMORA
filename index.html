@@ -1974,16 +1974,24 @@ function card(p){
      ${p.image
        ? `<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.replaceWith(document.createTextNode('Image unavailable'))">`
        : `<span class="no-image">Image coming soon</span>`}
-    ${p.price_type !== 'starting_from' && verified(p)?`<span class="off dealora-off">${pct(p)}% OFF</span>`:''}
+   ${p.stock_status !== 'out_of_stock' &&
+p.price_type !== 'starting_from' &&
+verified(p)
+? `<span class="off dealora-off">${pct(p)}% OFF</span>`
+: ''}
    </a>
    <div class="cb dealora-card-body">
      <h3 class="dealora-product-name">
        <a href="#/p/${esc(p.id)}">${esc(p.name)}</a>
      </h3>
-     <div class="pr dealora-price">
-     <span>${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}</span>
-${p.price_type !== 'starting_from' && verified(p)?`<s>${inr(p.original_price)}</s>`:''} 
-     </div>
+    ${p.stock_status === 'out_of_stock'
+? `<div class="ret">Currently unavailable</div>`
+: `<div class="pr dealora-price">
+    <span>${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}</span>
+    ${p.price_type !== 'starting_from' && verified(p)
+    ? `<s>${inr(p.original_price)}</s>`
+    : ''}
+</div>`}
      <div class="ret dealora-retailer">${esc(p.retailer)}</div>
      ${stockBadge(p)}
      <div class="ret price-status ${freshPrice(p)?'fresh':'stale'}">${esc(priceStatus(p))}</div>
@@ -4308,7 +4316,17 @@ function updateSearchSuggestions(value){
 }
 function detail(id){const p=P.find(x=>x.id===id&&(x.published||session));if(!p){setTitle('Not found');app.innerHTML=`<div class="note"><h2>Product not found</h2><a class="btn" href="#/">Back home</a></div>`;return}
  setTitle(p.name,p.description?.slice(0,150));const ok=p.affiliate_url&&okUrl(p.affiliate_url);
- app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1><div class="pr">${p.price_type === 'starting_from' ? 'Starting from ' : ''}${inr(p.price)}${verified(p)?`<s>${inr(p.original_price)}</s> ${pct(p)}% off`:''}</div><p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>${stockBadge(p)}
+ app.innerHTML=`<section class="detail"><div class="card"><div class="img">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'No image'}</div></div><div><p class="ret">${esc(p.category)} / ${esc(getSubcategories(p).join(', '))}</p><h1>${esc(p.name)}</h1>${p.stock_status === 'out_of_stock'
+? `<p style="color:#dc2626;font-weight:700;">
+    Currently unavailable
+</p>`
+: `<div class="pr">
+    ${p.price_type === 'starting_from' ? 'Starting from ' : ''}
+    ${inr(p.price)}
+    ${p.price_type !== 'starting_from' && verified(p)
+    ? `<s>${inr(p.original_price)}</s> ${pct(p)}% off`
+    : ''}
+</div>`}<p>${esc(p.description)}</p><p class="ret">Sold by ${esc(p.retailer)}. ${esc(priceStatus(p))}. Prices and stock may change; confirm on the retailer's website.</p>${stockBadge(p)}
 ${p.stock_status === 'out_of_stock'
 ? `<span class="btn" aria-disabled="true"
     style="background:#DC2626;color:white;">
@@ -6531,7 +6549,10 @@ async function shareProduct(id){
  const p=P.find(x=>String(x.id)===String(id)&&x.published);if(!p)return;
  const url=productShareUrl(p.id);
  const title=p.name+' | Velmora';
- const message=p.name+' — '+inr(p.price)+' on Velmora. Check current price at the retailer.';
+const message = p.stock_status === 'out_of_stock'
+    ? p.name + ' — Currently out of stock on Velmora.'
+    : p.name + ' — ' + inr(p.price) +
+      ' on Velmora. Check current price at the retailer.';
  if(navigator.share){try{await navigator.share({title,text:message,url});return}catch(e){if(e.name==='AbortError')return}}
  const old=document.querySelector('#velmora-share-dialog');if(old)old.remove();
  const dlg=document.createElement('dialog');dlg.id='velmora-share-dialog';dlg.className='share-dialog';
