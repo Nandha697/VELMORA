@@ -4535,17 +4535,17 @@ function smartBulkDrafts(results) {
             for(let i=0;i<products.length;i++){
                 const file=files[i]; if(!file)continue;
                 status.textContent=`Uploading image ${i+1} of ${products.length}…`;
-                const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+                const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
                 const path=`${products[i].id}-${Date.now()}.${ext}`;
                 const bucket=sb.storage.from('product-images');
-                const up=await bucket.upload(path,file,{contentType:file.type});
+                const up=await bucket.upload(path,file);
                 if(up.error)throw up.error;
                 products[i].image=bucket.getPublicUrl(path).data.publicUrl;
             }
             status.textContent='Saving drafts…';
             const {error}=await sb.from('products').insert(products);if(error)throw error;
         }
-        catch(err){status.textContent=err.code==='23505'?'Duplicate product detected. No rows saved. Skip existing products and retry.':'Save failed: '+(err.message||'Unknown error');controls.forEach(el=>el.disabled=false);return;}
+        catch(err){status.textContent=err.code==='23505'?'Duplicate product detected. No rows saved. Skip existing products and retry.':'Save failed: '+(err.message?.includes('Unexpected token')?'Storage or server returned an unexpected response. Check Network status and retry.':(err.message||'Unknown error'));controls.forEach(el=>el.disabled=false);return;}
         status.textContent=`${products.length} drafts saved. Do not submit again.`;
         try{await load();await admin();msg(`${products.length} drafts saved. Verify before publishing.`);}catch{status.textContent+=' Refresh the admin page to view them.';}
     };
