@@ -6475,8 +6475,9 @@ f.onsubmit = async e => {
     if (saving) return;
 
     saving = true;
+    const started = performance.now();
 
-    const saveBtn = f.querySelector('button.btn');
+    const saveBtn = f.querySelector('button:not([type]), button[type="submit"]');
     saveBtn.disabled = true;
     saveBtn.textContent = 'Saving...';
 
@@ -6545,12 +6546,12 @@ tracking_enabled: trackingEnabled,
          const { data, error } = n
     ? await sb.from('products')
         .insert(row)
-        .select('id, retailer_url, tracking_enabled')
+        .select('*')
         .single()
     : await sb.from('products')
         .update(row)
         .eq('id', p.id)
-        .select('id, retailer_url, tracking_enabled')
+        .select('*')
         .single();
 
 if (error) {
@@ -6571,9 +6572,16 @@ if (
 
 console.log('Saved tracking settings:', data);
 
-        await load();
-        admin();
-        msg('Product saved.');
+        const index = P.findIndex(item => item.id === data.id);
+        if (index === -1) P.unshift(data);
+        else P[index] = data;
+        buildMenu();
+        const elapsed = ((performance.now() - started) / 1000).toFixed(2);
+        console.info('Velmora save confirmed in', elapsed, 'seconds');
+        if (f.isConnected && location.hash.split('/')[1] === 'admin') {
+            await admin();
+            if ($('#msg')) msg('Product saved in ' + elapsed + ' seconds.');
+        }
 
     } catch (err) {
         msg(err.message || 'Unable to save product.', 1);
