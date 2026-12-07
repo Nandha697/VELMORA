@@ -4496,11 +4496,23 @@ function smartBulkDrafts(results) {
     const rows = results.map((r,i)=>{
         const box=document.createElement('fieldset'); box.style.cssText='border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px;min-width:0';
         box.innerHTML=`<legend>Product ${i+1}</legend><p style="overflow-wrap:anywhere"><a target="_blank" rel="noopener noreferrer" href="${esc(r.retailer_url)}">Open original product</a><br>${esc(r.affiliate_url)}</p>
-        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Image URL (optional)<input data-image type="url"></label><label><span><input type="checkbox" data-skip> Skip this product</span></label>`;
+        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 3 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-skip> Skip this product</span></label>`;
         const field=k=>box.querySelector('[data-'+k+']');
         const discount=()=>{const p=Number(field('price').value),m=Number(field('mrp').value);field('discount').textContent=p>0&&m>=p?Math.round(100*(m-p)/m)+'% discount':'';};
         field('price').oninput=field('mrp').oninput=discount;
-        field('skip').onchange=()=>{for(const k of ['name','price','mrp','image'])field(k).disabled=field('skip').checked;};
+        const allowedTypes=['image/jpeg','image/png','image/webp'];
+        const clearPreview=()=>{field('preview').hidden=true;field('preview').removeAttribute('src');};
+        field('image').onchange=()=>{
+            clearPreview();
+            const file=field('image').files[0];
+            if(!file)return;
+            if(!allowedTypes.includes(file.type)||file.size>3e6||!file.size){field('image').value='';get('status').textContent='Choose a JPG, PNG or WebP image up to 3 MB.';return;}
+            const reader=new FileReader();
+            reader.onload=()=>{if(field('image').files[0]===file){field('preview').src=reader.result;field('preview').hidden=false;}};
+            reader.readAsDataURL(file);
+        };
+        field('remove-image').onclick=()=>{field('image').value='';clearPreview();};
+        field('skip').onchange=()=>{for(const k of ['name','price','mrp','image','remove-image'])field(k).disabled=field('skip').checked;};
         get('rows').append(box);return {r,field};
     });
     $('#ed').replaceChildren(panel); panel.scrollIntoView({block:'start'});
@@ -4508,18 +4520,31 @@ function smartBulkDrafts(results) {
     panel.onsubmit=async e=>{
         e.preventDefault(); const status=get('status'); const c=C[Number(get('category').value)]; const retailer=get('retailer').value.trim();
         if(!get('category').value||!c||!retailer){status.textContent='Select a subcategory and retailer.';return;}
-        const seen=new Set(P.map(p=>p.affiliate_url).filter(Boolean)); const products=[];
+        const seen=new Set(P.map(p=>p.affiliate_url).filter(Boolean)); const products=[]; const files=[];
         for(const {r,field} of rows){
             if(field('skip').checked)continue;
-            const name=field('name').value.trim(),price=Number(field('price').value),mrp=field('mrp').value?Number(field('mrp').value):null,image=field('image').value.trim();
-            if(!name||!Number.isFinite(price)||price<=0||(mrp!==null&&(!Number.isFinite(mrp)||mrp<price))||(image&&!https(image))||!https(r.retailer_url)||!https(r.affiliate_url)||!okUrl(r.affiliate_url)){status.textContent='Invalid product details: '+(name||'unnamed product');return;}
+            const name=field('name').value.trim(),price=Number(field('price').value),mrp=field('mrp').value?Number(field('mrp').value):null,file=field('image').files[0];
+            if(!name||!Number.isFinite(price)||price<=0||(mrp!==null&&(!Number.isFinite(mrp)||mrp<price))||(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3e6||!file.size))||!https(r.retailer_url)||!https(r.affiliate_url)||!okUrl(r.affiliate_url)){status.textContent='Invalid product details: '+(name||'unnamed product');return;}
             if(seen.has(r.affiliate_url)){status.textContent='Duplicate affiliate link: '+name+'. Skip this row.';return;} seen.add(r.affiliate_url);
-            products.push({id:'product-'+crypto.randomUUID(),name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image,description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:false,stock_status:'unknown'});
+            products.push({id:'product-'+crypto.randomUUID(),name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image:'',description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:false,stock_status:'unknown'}); files.push(file);
         }
         if(!products.length){status.textContent='No products selected.';return;}
         if(!confirm(`Save ${products.length} products as hidden drafts?`))return;
         const controls=[...panel.querySelectorAll('input,select,button')].filter(el=>!el.disabled); controls.forEach(el=>el.disabled=true);status.textContent='Saving drafts…';
-        try{const {error}=await sb.from('products').insert(products);if(error)throw error;}
+        try{
+            for(let i=0;i<products.length;i++){
+                const file=files[i]; if(!file)continue;
+                status.textContent=`Uploading image ${i+1} of ${products.length}…`;
+                const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
+                const path=`${products[i].id}-${Date.now()}.${ext}`;
+                const bucket=sb.storage.from('product-images');
+                const up=await bucket.upload(path,file,{contentType:file.type});
+                if(up.error)throw up.error;
+                products[i].image=bucket.getPublicUrl(path).data.publicUrl;
+            }
+            status.textContent='Saving drafts…';
+            const {error}=await sb.from('products').insert(products);if(error)throw error;
+        }
         catch(err){status.textContent=err.code==='23505'?'Duplicate product detected. No rows saved. Skip existing products and retry.':'Save failed: '+(err.message||'Unknown error');controls.forEach(el=>el.disabled=false);return;}
         status.textContent=`${products.length} drafts saved. Do not submit again.`;
         try{await load();await admin();msg(`${products.length} drafts saved. Verify before publishing.`);}catch{status.textContent+=' Refresh the admin page to view them.';}
