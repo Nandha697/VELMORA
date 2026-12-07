@@ -4526,7 +4526,8 @@ async function isAdmin(){
     'retailer',
     'image',
     'description',
-    'affiliate_url'
+    'affiliate_url',
+    'retailer_url'
 ].join(',');
 
         const blob = new Blob(
@@ -4585,7 +4586,7 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 
     } catch (error) {
 
-        msg('Import failed: ' + error.message, 1);
+        msg(error.code === '23505' ? 'Duplicate product or ID detected. No products from this batch were saved. Check existing products and CSV rows.' : 'Import failed: ' + error.message, 1);
 
         btn.disabled = false;
         btn.textContent = 'Save All Products';
@@ -4646,6 +4647,16 @@ setTimeout(() => URL.revokeObjectURL(url), 1000);
 const subcategory = subcategories[0] || '';
                     const retailer = (r.retailer || '').trim();
                     const link = (r.affiliate_url || '').trim();
+                    const retailerUrl = (r.retailer_url || '').trim();
+                    if (retailerUrl) {
+                        try {
+                            const parsed = new URL(retailerUrl);
+                            if (parsed.protocol !== 'https:' || parsed.username || parsed.password) throw new Error();
+                        } catch {
+                            errors.push(`Row ${row}: Invalid original retailer URL`);
+                            return;
+                        }
+                    }
                     const price = Number(r.price);
                     const op = (r.original_price || '').trim();
                     const original = op ? Number(op) : null;
@@ -4719,6 +4730,7 @@ subcategories: subcategories,
                         image: image,
                         description: (r.description || '').trim(),
                         affiliate_url: link,
+                        retailer_url: retailerUrl || null,
                       last_verified: new Date().toLocaleDateString('en-CA', {
     timeZone: 'Asia/Kolkata'
 }),
@@ -6543,7 +6555,7 @@ tracking_enabled: trackingEnabled,
 
 if (error) {
     console.error('Product save error:', error);
-    return msg(error.message, 1);
+    return msg(error.code === '23505' ? 'Duplicate product or ID detected. Edit the existing product instead.' : error.message, 1);
 }
 
 if (!data) {
