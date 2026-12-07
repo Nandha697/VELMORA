@@ -5671,7 +5671,7 @@ async function analyticsDashboard() {
  if(!session){app.innerHTML=`<form class="form" id="lf" style="max-width:380px;margin:30px auto"><h2>Admin login</h2><label>Email<input name="e" type="email" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn">Log in</button><p class="err" id="le"></p></form>`;
   $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {data,error}=await sb.auth.signInWithPassword({email:f.e.value,password:f.p.value});if(error)return $('#le').textContent=error.message;session=data.session;route()};return}
  if(!await isAdmin()){app.innerHTML=`<div class="note err">This account is not an administrator.</div><button class="btn" id="lo">Log out</button>`;$('#lo').onclick=out;return}
- app.innerHTML=`<section><div class="toolbar"><h2 style="margin:0;flex:1">Admin dashboard</h2><button class="btn alt" id="nw">Add product</button>
+ app.innerHTML=`<section><div class="toolbar"><h2 style="margin:0;flex:1">Admin dashboard</h2><button class="btn alt" id="nw">Add product</button><button class="btn alt" id="smartImport">⚡ Smart Product Import</button>
 <button class="btn alt" id="festivalSettings"
     onclick="openFestivalSettings()"
     style="background:#EA580C;color:white;">
@@ -5770,7 +5770,7 @@ color:#ffffff;border:none;">
 </button>
 
 <button class="chip" data-e="${esc(p.id)}">Edit</button> <button class="chip" data-d="${esc(p.id)}">Delete</button></td></tr>`).join('')}</table></div></section>`;
- $('#lo').onclick=out;$('#nw').onclick=()=>form();$('#nc').onclick=catForm;
+ $('#lo').onclick=out;$('#nw').onclick=()=>form();$('#smartImport').onclick=()=>{form();$('#importProductBtn').scrollIntoView({block:'center'});};$('#nc').onclick=catForm;
                        $('#bulk').onclick = bulkForm;
                        $('#analytics').onclick = analyticsDashboard;
                         $('#salesDashboard').onclick = salesDashboard;
@@ -6260,6 +6260,7 @@ function form(p) {
     >
 </label>
 
+${n ? `<button type="button" class="chip" id="importProductBtn">⚡ Import Myntra Product</button><div id="importProductStatus" aria-live="polite">API import requires provider approval. Manual entry remains available.</div>` : ''}
 <button
     type="button"
     class="chip"
@@ -6288,6 +6289,41 @@ function form(p) {
  <label><span><input type="checkbox" name="featured" ${p.featured?'checked':''}> Featured (Trending)</span></label><label><span><input type="checkbox" name="published" ${p.published?'checked':''}> Published</span></label>
  <div><button class="btn">Save product</button> <button type="button" class="btn ghost" id="cx">Cancel</button></div></form>`;
  const f = $('#pf');
+const importBtn = f.querySelector('#importProductBtn');
+let imported = false;
+if (importBtn) importBtn.onclick = async () => {
+    const field = name => f.elements.namedItem(name);
+    const status = f.querySelector('#importProductStatus');
+    const original = field('retailer_url').value.trim();
+    importBtn.disabled = true;
+    status.textContent = 'Checking import availability...';
+    try {
+        const {data,error} = await sb.functions.invoke('quick-service', {body:{mode:'import',retailer_url:original}});
+        if(error) {
+            const details = error.context instanceof Response ? await error.context.json().catch(()=>null) : null;
+            throw new Error(details?.error || error.message);
+        }
+        if(!data?.success || data.mode !== 'import' || !data.product) throw new Error('Import unavailable.');
+        if(!f.isConnected || field('retailer_url').value.trim() !== original) throw new Error('Product URL changed. Try again.');
+        const x = data.product;
+        if(!confirm('Replace current product details with imported data?')) return;
+        field('name').value = x.name;
+        field('price').value = x.price;
+        field('original_price').value = x.original_price > x.price ? x.original_price : '';
+        field('price_type').value = 'fixed';
+        field('retailer').value = 'Myntra';
+        field('image').value = x.image || '';
+        field('file').value = '';
+        field('description').value = x.description || '';
+        field('affiliate_url').value = '';
+        field('published').checked = false;
+        field('tracking_enabled').checked = false;
+        field('last_verified').value = '';
+        imported = true;
+        status.textContent = 'Imported for review. Verify on Myntra, select subcategories and generate the affiliate link. Save as draft.';
+    } catch(e) { status.textContent = e.message; }
+    finally { importBtn.disabled = false; }
+};
 const generateBtn = f.querySelector('#generateAffiliateBtn');
 const generateStatus = f.querySelector('#affiliateGenerateStatus');
 
@@ -6492,7 +6528,7 @@ retailer_url: retailerUrl || null,
 tracking_enabled: trackingEnabled,
   last_verified: getField('last_verified').value || null,
   featured: getField('featured').checked,
-  published: getField('published').checked
+  published: imported ? false : getField('published').checked
 };
          const { data, error } = n
     ? await sb.from('products')
