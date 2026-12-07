@@ -4487,7 +4487,7 @@ function smartBulkDrafts(results) {
     <p>Affiliate links are already filled. Enter verified product details and save as hidden drafts.</p>
     <label>Common subcategory<select data-category required><option value="">Select subcategory</option>${C.map((c,i)=>`<option value="${i}">${esc(c.name)} — ${esc(c.department)}</option>`).join('')}</select></label>
     <label>Common retailer<input data-retailer required></label>
-    <div data-rows></div><p data-status role="status"></p>
+    <label><span><input type="checkbox" data-track-all> Enable Automatic Price &amp; Stock Tracking for all eligible Myntra products</span></label><small>Tracking checks only; automatic public price updates remain disabled pending provider approval.</small><div data-rows></div><p data-status role="status"></p>
     <button class="btn alt" type="submit">Save All as Drafts</button><button class="chip" type="button" data-close>Close</button>`;
     const get = k => panel.querySelector('[data-'+k+']');
     const https = value => {try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
@@ -4496,7 +4496,7 @@ function smartBulkDrafts(results) {
     const rows = results.map((r,i)=>{
         const box=document.createElement('fieldset'); box.style.cssText='border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px;min-width:0';
         box.innerHTML=`<legend>Product ${i+1}</legend><p style="overflow-wrap:anywhere"><a target="_blank" rel="noopener noreferrer" href="${esc(r.retailer_url)}">Open original product</a><br>${esc(r.affiliate_url)}</p>
-        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 3 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-skip> Skip this product</span></label>`;
+        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 3 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-track ${hosts[i]==='myntra.com'?'':'disabled'}> Enable Automatic Price &amp; Stock Tracking (Myntra only)</span></label><label><span><input type="checkbox" data-skip> Skip this product</span></label>`;
         const field=k=>box.querySelector('[data-'+k+']');
         const discount=()=>{const p=Number(field('price').value),m=Number(field('mrp').value);field('discount').textContent=p>0&&m>=p?Math.round(100*(m-p)/m)+'% discount':'';};
         field('price').oninput=field('mrp').oninput=discount;
@@ -4512,9 +4512,10 @@ function smartBulkDrafts(results) {
             reader.readAsDataURL(file);
         };
         field('remove-image').onclick=()=>{field('image').value='';clearPreview();};
-        field('skip').onchange=()=>{for(const k of ['name','price','mrp','image','remove-image'])field(k).disabled=field('skip').checked;};
+        field('skip').onchange=()=>{for(const k of ['name','price','mrp','image','remove-image'])field(k).disabled=field('skip').checked;field('track').disabled=field('skip').checked||hosts[i]!=='myntra.com';};
         get('rows').append(box);return {r,field};
     });
+    get('track-all').onchange=()=>{for(const {field} of rows){if(!field('track').disabled)field('track').checked=get('track-all').checked;}};
     $('#ed').replaceChildren(panel); panel.scrollIntoView({block:'start'});
     get('close').onclick=()=>panel.remove();
     panel.onsubmit=async e=>{
@@ -4526,7 +4527,9 @@ function smartBulkDrafts(results) {
             const name=field('name').value.trim(),price=Number(field('price').value),mrp=field('mrp').value?Number(field('mrp').value):null,file=field('image').files[0];
             if(!name||!Number.isFinite(price)||price<=0||(mrp!==null&&(!Number.isFinite(mrp)||mrp<price))||(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3e6||!file.size))||!https(r.retailer_url)||!https(r.affiliate_url)||!okUrl(r.affiliate_url)){status.textContent='Invalid product details: '+(name||'unnamed product');return;}
             if(seen.has(r.affiliate_url)){status.textContent='Duplicate affiliate link: '+name+'. Skip this row.';return;} seen.add(r.affiliate_url);
-            products.push({id:'product-'+crypto.randomUUID(),name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image:'',description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:false,stock_status:'unknown'}); files.push(file);
+            const trackingEnabled=field('track').checked && !field('track').disabled;
+            if(trackingEnabled && (retailer.toLowerCase()!=='myntra' || !/^\/(?:.*\/)?\d+\/buy\/?$/.test(new URL(r.retailer_url).pathname))){status.textContent='Tracking requires retailer Myntra and a valid original Myntra product URL: '+name;return;}
+            products.push({id:'product-'+crypto.randomUUID(),name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image:'',description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:trackingEnabled,stock_status:'unknown'}); files.push(file);
         }
         if(!products.length){status.textContent='No products selected.';return;}
         if(!confirm(`Save ${products.length} products as hidden drafts?`))return;
