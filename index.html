@@ -6971,8 +6971,10 @@ function decorate(){
   if(s){var cur=num(p.querySelector('span').textContent),old=num(s.textContent);if(old>cur&&cur>0){var d=document.createElement('div');d.className='vm-save';d.textContent='You save '+inrFmt(old-cur);p.insertAdjacentElement('afterend',d)}}});
  document.querySelectorAll('#bl').forEach(function(b){var n=b.querySelectorAll('.dealora-card').length,c=b.previousElementSibling;
   if(!c||!c.classList.contains('vm-count')){c=document.createElement('div');c.className='vm-count';b.parentNode.insertBefore(c,b)}
-  c.innerHTML='<b>'+n+'</b> product'+(n===1?'':'s')})}
-if(app)new MutationObserver(decorate).observe(app,{childList:true,subtree:true});
+  var h='<b>'+n+'</b> product'+(n===1?'':'s');if(c.innerHTML!==h)c.innerHTML=h})}
+var busy=false,mo=null,pending=false;
+function run(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;if(mo)mo.disconnect();try{decorate()}finally{if(mo)mo.observe(app,{childList:true,subtree:true})}})}
+if(app){mo=new MutationObserver(run);mo.observe(app,{childList:true,subtree:true})}
 if(dd)new MutationObserver(subnav).observe(dd,{childList:true});
 subnav();decorate();
 }catch(e){console.warn('vm-ui-enhance',e)}})();
