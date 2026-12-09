@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Velmora | Shop Smart"><meta name="twitter:description" content="Discover products and deals from Indian retailers."><meta name="twitter:image" content="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#241757;
@@ -1347,6 +1347,152 @@ a:focus-visible {
     }
 }
 </style>
+<style id="vm-redesign">
+/* VELMORA redesign layer: visual only, loaded after all earlier styles */
+:root{--vp:#6D28D9;--vpd:#5B21B6;--vpl:#F3EEFD;--va:#F97316;--vad:#EA580C;--vbg:#F5F6FA;--vt:#111827;--vm:#6B7280;--vb:#E5E7EB;--vr:10px}
+html,body{background:var(--vbg)!important;color:var(--vt)!important}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif!important;-webkit-font-smoothing:antialiased;line-height:1.5}
+button,input,select,textarea{font-family:inherit}
+h1,h2,h3{color:var(--vt)!important;letter-spacing:-.01em}
+h2{font-size:1.35rem!important;font-weight:700!important;display:flex;align-items:center;gap:10px;margin:0 0 16px}
+#app h2:before{content:"";width:4px;height:1.1em;background:var(--va);border-radius:2px}
+section{padding:20px 0}
+a:hover{color:var(--vp)}
+:focus-visible{outline:3px solid var(--va)!important;outline-offset:2px}
+.wrap{max-width:1240px}
+/* Header */
+header{background:#fff!important;border-bottom:1px solid var(--vb)!important;box-shadow:0 1px 3px rgba(17,24,39,.06)!important;backdrop-filter:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px!important}
+.logo{order:1;color:var(--vt)!important;font-size:1.25rem!important}
+.logo img{width:40px!important;height:40px!important;border-radius:8px!important}
+.logo span{color:var(--vp)!important;font-size:1.3rem!important;font-weight:800!important;letter-spacing:.02em!important;text-transform:uppercase}
+.burger{order:2;margin-left:auto!important;background:var(--vp)!important;color:#fff!important;border-radius:8px!important;padding:9px 14px!important;font-weight:600;min-height:40px}
+.burger:before{content:"☰ "}
+.search{order:3;flex:1 1 100%!important;min-width:0}
+.search input{height:46px;padding:0 44px 0 18px!important;border:2px solid var(--vp)!important;border-radius:8px!important;background:#fff!important;font-size:1rem;color:var(--vt)!important}
+.search input:focus{box-shadow:0 0 0 3px rgba(109,40,217,.18);outline:0}
+.search button{background:var(--vpl)!important;color:var(--vp)!important}
+nav{order:4;flex-basis:100%;margin:0!important;gap:4px 18px!important}
+nav a,nav button{font-weight:600!important;font-size:.95rem;color:var(--vt)!important;padding:8px 0!important}
+nav a:hover,nav button:hover{color:var(--vp)!important}
+.dd{border-radius:var(--vr)!important;border:1px solid var(--vb)!important;box-shadow:0 12px 32px rgba(17,24,39,.14)!important;background:#fff!important}
+#dd a{background:var(--vbg)!important;border-radius:8px!important;border-color:var(--vb)!important;color:var(--vt)!important}
+#dd a:hover{background:var(--vp)!important;color:#fff!important}
+@media(min-width:900px){.logo{order:1}.search{order:2;flex:1 1 auto!important}nav{order:3;flex-basis:auto;margin-left:0!important}.burger{display:none!important}}
+.vm-subnav{border-top:1px solid var(--vb);background:#fff}
+.vm-subnav .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px}
+.vm-subnav .wrap::-webkit-scrollbar{display:none}
+.vm-subnav a{flex:none;padding:10px 12px;font-size:.88rem;font-weight:600;color:#374151;border-bottom:3px solid transparent;white-space:nowrap}
+.vm-subnav a:hover{color:var(--vp);border-bottom-color:var(--vp)}
+.vm-subnav a.hot{color:var(--vad)}
+/* Buttons */
+.btn,button.btn{border-radius:8px!important;background:var(--vp)!important;color:#fff!important;font-weight:700!important;padding:12px 20px;transition:background .15s,box-shadow .15s}
+.btn:hover{background:var(--vpd)!important;color:#fff!important;transform:none!important;box-shadow:0 4px 12px rgba(109,40,217,.25)}
+.btn.ghost{background:#fff!important;color:var(--vp)!important;border:1px solid var(--vp)!important}
+.btn[aria-disabled=true]{background:#E5E7EB!important;color:#6B7280!important;box-shadow:none}
+/* Hero */
+.hero{background:linear-gradient(120deg,#4C1D95 0%,#6D28D9 100%)!important;border:0!important;border-radius:14px!important;box-shadow:0 6px 20px rgba(76,29,149,.22)!important;margin-top:16px;padding:clamp(22px,4vw,48px)!important;gap:24px!important}
+.hero h1{color:#fff!important;font-size:clamp(1.9rem,4.4vw,3.2rem)!important;line-height:1.1!important;letter-spacing:-.02em!important}
+.hero h1 b{color:#FDBA74!important}
+.hero p{color:#E9DDFB!important;font-size:1.02rem!important;line-height:1.6!important}
+.hero-badge{background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:.75rem!important;letter-spacing:.06em}
+.hero .btn{background:var(--va)!important;color:#fff!important;padding:13px 26px}
+.hero .btn:hover{background:var(--vad)!important}
+.hero-visual{border-radius:12px!important;min-height:240px!important;border:1px solid rgba(255,255,255,.2)}
+.hero-logo{height:96px!important;width:auto!important;max-width:70%;border-radius:12px!important;padding:8px!important}
+.hero-offer h3{font-size:1.4rem!important;color:#fff}
+@media(max-width:859px){.hero{grid-template-columns:1fr!important}}
+/* Categories */
+.depts{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:12px!important}
+.dept{background:#fff!important;border:1px solid var(--vb)!important;border-radius:var(--vr)!important;box-shadow:none!important;min-height:0!important;padding:16px 10px!important;font-size:.9rem;font-weight:600;color:var(--vt)!important;transform:none!important}
+.dept:hover{border-color:var(--vp)!important;box-shadow:0 4px 14px rgba(109,40,217,.12)!important;color:var(--vp)!important}
+.vm-ic{width:48px;height:48px;border-radius:50%;background:var(--vpl);color:var(--vp);display:grid;place-items:center;font-weight:800;font-size:1.15rem;margin:0 auto 8px}
+#app a[href^="#/sub/"]:not(.dept){border-radius:var(--vr)!important;border-color:var(--vb)!important}
+#app a[href^="#/sub/"]:not(.dept):hover{border-color:var(--vp)!important;color:var(--vp)!important}
+@media(max-width:700px){.depts{display:flex!important;overflow-x:auto;gap:10px!important;padding-bottom:6px;scroll-snap-type:x proximity}.dept{flex:0 0 112px;scroll-snap-align:start}}
+.chips{gap:10px}
+.chip{background:#fff!important;border:1px solid var(--vb)!important;color:var(--vt)!important;border-radius:8px!important;font-weight:600;padding:10px 18px}
+.chip:hover,.chip.on{background:var(--vpl)!important;border-color:var(--vp)!important;color:var(--vp)!important}
+/* Filters */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:1px solid var(--vb);border-radius:var(--vr);padding:12px}
+.toolbar select,select{height:42px;min-width:180px;border:1px solid #D1D5DB!important;border-radius:8px!important;background:#fff!important;color:var(--vt)!important;padding:0 12px}
+.toolbar select:focus,input:focus,textarea:focus{border-color:var(--vp)!important;outline:0!important;box-shadow:0 0 0 3px rgba(109,40,217,.15)}
+@media(max-width:700px){.toolbar{flex-wrap:nowrap;overflow-x:auto}.toolbar select{flex:0 0 auto;min-width:150px}}
+.vm-count{margin:12px 2px;font-size:.9rem;color:var(--vm);font-weight:500}
+.vm-count b{color:var(--vt)}
+/* Product grid and cards */
+.grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(min-width:1240px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+.dealora-card{position:relative;background:#fff!important;border:1px solid var(--vb)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(17,24,39,.04)!important;transition:box-shadow .2s,border-color .2s,transform .2s!important}
+.dealora-card:hover{transform:translateY(-2px)!important;box-shadow:0 8px 22px rgba(17,24,39,.1)!important;border-color:#C4B5FD!important}
+.dealora-product-image{height:auto!important;aspect-ratio:1/1;padding:12px!important;background:#fff!important;border-bottom:1px solid #F3F4F6}
+.dealora-product-image img{object-fit:contain!important}
+.dealora-card:hover .dealora-product-image img{transform:scale(1.03)}
+.dealora-off{top:10px!important;left:10px!important;background:var(--va)!important;color:#fff!important;border-radius:6px!important;padding:4px 8px!important;font-size:.72rem!important;box-shadow:none!important}
+.dealora-card-body{padding:12px!important;gap:6px!important}
+.dealora-product-name{font-size:.92rem!important;font-weight:600!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.dealora-product-name a{color:var(--vt)!important}
+.dealora-retailer{font-size:.78rem!important;color:var(--vm)!important;text-transform:uppercase;letter-spacing:.03em}
+.dealora-price{color:var(--vt)!important;font-size:1.25rem!important;font-weight:800!important;gap:8px!important}
+.dealora-price s{color:#9CA3AF!important;font-size:.85rem!important}
+.vm-save{font-size:.8rem;font-weight:600;color:#15803D}
+.price-status{font-size:.74rem!important;color:var(--vm)}
+.dealora-deal-btn{background:var(--va)!important;color:#fff!important;border-radius:8px!important;font-size:.92rem!important;padding:11px 14px!important;min-height:44px}
+.dealora-deal-btn:hover{background:var(--vad)!important;transform:none!important}
+.dealora-deal-disabled{background:#F3F4F6!important;color:var(--vm)!important;border-radius:8px!important}
+.dealora-card .share-product-btn{position:absolute;top:8px;right:8px;width:34px;height:34px;padding:0;font-size:0;border:1px solid var(--vb);border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.12);display:grid;place-items:center;color:var(--vp)}
+.dealora-card .share-product-btn:before{content:"↗";font-size:16px;font-weight:700}
+.dealora-card .share-product-btn:hover{background:var(--vpl)}
+.share-product-btn{border-radius:8px!important;border-color:var(--vp)!important;color:var(--vp)!important}
+.note{background:#fff!important;border:1px dashed #D1D5DB!important;border-radius:var(--vr)!important;color:var(--vm)!important;text-align:center;padding:32px 20px!important}
+.disc{font-size:.8rem;color:var(--vm);background:#fff;border:1px solid var(--vb);border-left:4px solid var(--va);border-radius:8px;padding:12px 14px;max-width:none}
+/* Product details */
+.detail{gap:28px!important;align-items:start}
+.detail>.card{position:sticky;top:130px;padding:16px;border-radius:12px!important}
+.detail .img{aspect-ratio:1/1;background:#fff!important}
+.detail>div:last-child{background:#fff;border:1px solid var(--vb);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.detail h1{font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.25;margin:6px 0 12px}
+.detail .pr{font-size:2rem;font-weight:800;color:var(--vt)}
+.detail .pr s{color:#9CA3AF;font-size:1rem}
+.detail .btn.alt{display:block;text-align:center;background:var(--va)!important;font-size:1.05rem;padding:15px 20px;margin:14px 0 10px}
+.detail .btn.alt:hover{background:var(--vad)!important}
+.detail .share-product-btn{width:100%}
+@media(max-width:799px){.detail>.card{position:static}}
+/* Loading skeleton while the app renders */
+#app:empty{min-height:70vh}
+#app:empty:before{content:"";display:block;height:260px;margin-top:16px;border-radius:14px;background:linear-gradient(100deg,#E5E7EB 30%,#F3F4F6 50%,#E5E7EB 70%) 0 0/200% 100%;animation:vmsh 1.3s linear infinite}
+@keyframes vmsh{to{background-position:-200% 0}}
+.spin{border-color:var(--vb)!important;border-top-color:var(--vp)!important}
+@media(prefers-reduced-motion:reduce){#app:empty:before{animation:none}}
+/* Forms, tables and admin */
+.form{border:1px solid var(--vb)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(17,24,39,.04);padding:20px!important}
+.form label{color:#374151;font-size:.85rem}
+input,select,textarea{border:1px solid #D1D5DB!important;border-radius:8px!important;background:#fff!important;color:var(--vt)!important}
+.tw{border:1px solid var(--vb);border-radius:12px;background:#fff}
+table{border-radius:12px!important;font-size:.88rem}
+th{background:#F9FAFB;color:#374151;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td,th{border-bottom:1px solid #F3F4F6!important;padding:10px 12px!important}
+tbody tr:hover{background:#FAF8FF}
+.analytics-card,.analytics-chart-box,.analytics-highlight{border-radius:12px!important;border:1px solid var(--vb)!important;box-shadow:0 1px 2px rgba(17,24,39,.04)!important}
+.analytics-card strong{color:var(--vp)!important}
+.err,.note.err{color:#B91C1C}.ok{color:#15803D}
+/* Trust strip and footer */
+.vm-trust{background:#fff;border-top:1px solid var(--vb);margin-top:40px}
+.vm-trust .wrap{display:grid;gap:16px;padding:28px 16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.vm-trust h4{margin:0 0 4px;font-size:.95rem;color:var(--vp)}.vm-trust p{margin:0;font-size:.85rem;color:var(--vm)}
+footer{background:#111827!important;color:#9CA3AF!important;border-top:3px solid var(--va)!important;margin-top:0!important;padding:40px 0 20px!important}
+footer a{margin:0!important;text-decoration:none!important;color:#D1D5DB!important}
+footer a:hover{color:#FDBA74!important}
+.vm-fgrid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.vm-fgrid h4{color:#fff;margin:0 0 12px;font-size:.95rem}
+.vm-fgrid ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:.9rem}
+.vm-fgrid p{margin:0;font-size:.9rem;line-height:1.6}
+.vm-brand{color:#fff;font-weight:800;letter-spacing:.04em;font-size:1.2rem;margin-bottom:8px}
+.vm-copy{border-top:1px solid #374151;margin-top:28px;padding-top:16px;font-size:.8rem}
+.share-dialog{border-radius:12px!important}
+</style>
 <link rel="icon" type="image/jpeg" href="https://fyqskrkplwrbinirtldo.supabase.co/storage/v1/object/public/dealora-assets/VELMORA%20LOGO.jpeg">
 </head><body>
 <header><div class="wrap bar">
@@ -1357,7 +1503,8 @@ a:focus-visible {
  <div class="search"><input id="q" type="search" placeholder="Search products, brands or retailers" aria-label="Search products, brands or retailers" autocomplete="off" list="qsuggestions"><datalist id="qsuggestions"></datalist><button id="qc" aria-label="Clear search" hidden>✕</button></div>
  <button class="burger" id="bg" aria-label="Menu" aria-expanded="false">Menu</button>
  <nav id="nav"><a href="#/">Home</a><div class="menu" id="dm"><button id="dmb" aria-haspopup="true">Subcategories ▾</button><div class="dd" id="dd"></div></div><a href="#/deals">Today's Deals</a><a href="#/trending">Trending</a></nav>
-</div></header>
+</div>
+<div class="vm-subnav" aria-label="Subcategories"><div class="wrap" id="vmSubnavLinks"></div></div></header>
 <main id="app" class="wrap" aria-live="polite"></main>
   <!-- VELMORA INSTAGRAM POST GENERATOR -->
 
@@ -1750,8 +1897,17 @@ a:focus-visible {
     </div>
 
 </dialog>
-<footer><div class="wrap"><p><a href="#/page/about">About Us</a><a href="#/page/contact">Contact</a><a href="#/page/privacy">Privacy Policy</a><a href="#/page/terms">Terms and Conditions</a><a href="#/page/disclosure">Affiliate Disclosure</a><a id="ig" target="_blank" rel="noopener noreferrer">Instagram</a>
-<a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a>
+<section class="vm-trust" aria-label="Trust and transparency"><div class="wrap">
+<div><h4>Product discovery only</h4><p>Velmora does not sell or ship products. You buy directly from the retailer.</p></div>
+<div><h4>Affiliate transparency</h4><p>Deal links may be affiliate links. Read our <a href="#/page/disclosure" style="text-decoration:underline">Affiliate Disclosure</a>.</p></div>
+<div><h4>Check before you buy</h4><p>Prices and stock can change. Confirm the final price on the retailer's website.</p></div></div></section>
+<footer><div class="wrap"><div class="vm-fgrid">
+<div><div class="vm-brand">VELMORA</div><p>Shop Smart. Hand-picked products and deals from Indian retailers, all in one place.</p></div>
+<div><h4>Quick links</h4><ul><li><a href="#/">Home</a></li><li><a href="#/deals">Today's Deals</a></li><li><a href="#/trending">Trending</a></li><li><a href="#/page/about">About Us</a></li><li><a href="#/page/contact">Contact</a></li></ul></div>
+<div><h4>Popular subcategories</h4><ul id="vmFootSubs"></ul></div>
+<div><h4>Legal</h4><ul><li><a href="#/page/disclosure">Affiliate Disclosure</a></li><li><a href="#/page/privacy">Privacy Policy</a></li><li><a href="#/page/terms">Terms and Conditions</a></li></ul></div>
+<div><h4>Follow us</h4><ul><li><a id="ig" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a></li></ul></div>
+</div><div class="vm-copy">© 2026 Velmora. All rights reserved.</div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script>
@@ -6797,4 +6953,28 @@ $('#qc').onclick=()=>{query='';$('#q').value='';$('#qc').hidden=true;updateSearc
 $('#bg').onclick=()=>{const s=$('#nav').classList.toggle('show');$('#bg').setAttribute('aria-expanded',s)};
 $('#dmb').onclick=()=>$('#dm').classList.toggle('open');
 addEventListener('hashchange',()=>{query='';$('#q').value='';$('#qc').hidden=true;updateSearchSuggestions('');route()});route();
-</script></body></html>
+</script>
+<script id="vm-ui-enhance">
+/* Presentation-only helpers: read rendered DOM, never touch app state or data. */
+(function(){try{
+var app=document.getElementById('app'),dd=document.getElementById('dd');
+function inrFmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function num(t){return parseFloat(String(t||'').replace(/[^\d.]/g,''))}
+function subnav(){var s=document.getElementById('vmSubnavLinks');if(!s||!dd)return;
+ var h='<a class="hot" href="#/deals">Today\'s Deals</a><a class="hot" href="#/trending">Trending</a>';
+ dd.querySelectorAll('a').forEach(function(a){h+='<a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>'});
+ s.innerHTML=h;
+ var f=document.getElementById('vmFootSubs');if(f){var l='';[].slice.call(dd.querySelectorAll('a'),0,6).forEach(function(a){l+='<li><a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a></li>'});f.innerHTML=l||'<li>Browse from the menu</li>'}}
+function decorate(){
+ document.querySelectorAll('.dept:not([data-vm])').forEach(function(d){d.setAttribute('data-vm','1');var s=document.createElement('span');s.className='vm-ic';s.setAttribute('aria-hidden','true');s.textContent=d.textContent.trim().charAt(0).toUpperCase();d.insertBefore(s,d.firstChild)});
+ document.querySelectorAll('.dealora-card:not([data-vm])').forEach(function(c){c.setAttribute('data-vm','1');var p=c.querySelector('.dealora-price'),s=p&&p.querySelector('s');
+  if(s){var cur=num(p.querySelector('span').textContent),old=num(s.textContent);if(old>cur&&cur>0){var d=document.createElement('div');d.className='vm-save';d.textContent='You save '+inrFmt(old-cur);p.insertAdjacentElement('afterend',d)}}});
+ document.querySelectorAll('#bl').forEach(function(b){var n=b.querySelectorAll('.dealora-card').length,c=b.previousElementSibling;
+  if(!c||!c.classList.contains('vm-count')){c=document.createElement('div');c.className='vm-count';b.parentNode.insertBefore(c,b)}
+  c.innerHTML='<b>'+n+'</b> product'+(n===1?'':'s')})}
+if(app)new MutationObserver(decorate).observe(app,{childList:true,subtree:true});
+if(dd)new MutationObserver(subnav).observe(dd,{childList:true});
+subnav();decorate();
+}catch(e){console.warn('vm-ui-enhance',e)}})();
+</script>
+</body></html>
