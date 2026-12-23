@@ -4673,7 +4673,6 @@ function smartBulkDrafts(results) {
     });
     get('track-all').onchange=()=>{for(const {field} of rows){if(!field('track').disabled)field('track').checked=get('track-all').checked;}};
     $('#ed').replaceChildren(panel); panel.scrollIntoView({block:'start'});
-    get('close').onclick=()=>panel.remove();
     let busy=false;
     async function saveRow(row){
       const {r,field,box,id}=row;
@@ -6504,13 +6503,19 @@ app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(P.find(p=>p.id===
 const msg=(t,e)=>{$('#msg').innerHTML=`<p class="${e?'err':'ok'}">${esc(t)}</p>`};
 
 async function staffPortal(role){
- const uid=session.user.id;let q=sb.from('products').select('*').order('created_at',{ascending:false});if(role==='retailer')q=q.eq('owner_id',uid);const {data,error}=await q;if(error){app.textContent=error.message;return;}
- P=data;app.innerHTML=`<section><h2>${role==='employee'?'Employee':'Business retailer'} dashboard</h2><div class="toolbar"><button class="btn" id="nw">Add product</button>${role==='employee'?'<button class="btn" id="bulk">Bulk CSV</button><button class="btn" id="bulkAffiliateLinks">Bulk Affiliate Links</button>':''}<button class="btn" id="lo">Log out</button></div><div id="msg"></div><div id="ed"></div><div class="tw"><table><tr><th>Product</th><th>Actions</th></tr>${P.map(p=>`<tr><td>${esc(p.name)}</td><td><button class="chip" data-e="${esc(p.id)}">Edit</button>${role==='retailer'?`<button class="chip" data-d="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')}</table></div></section>`;
+ const uid=session.user.id;let q=sb.from('products').select('*').order('created_at',{ascending:false});if(role==='retailer')q=q.eq('created_by',uid);const {data,error}=await q;if(error){app.textContent=error.message;return;}
+ const staffProducts=data;app.innerHTML=`<section><h2>${role==='employee'?'Employee':'Business retailer'} dashboard</h2><div class="toolbar"><button class="btn" id="nw">Add product</button>${role==='employee'?'<button class="btn" id="bulk">Bulk CSV</button><button class="btn" id="bulkAffiliateLinks">Bulk Affiliate Links</button>':''}<button class="btn" id="lo">Log out</button></div><div id="msg"></div><div id="ed"></div><div class="tw"><table><tr><th>Product</th><th>Actions</th></tr>${staffProducts.map(p=>`<tr><td>${esc(p.name)}</td><td><button class="chip" data-e="${esc(p.id)}">Edit</button>${role==='retailer'?`<button class="chip" data-d="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')}</table></div></section>`;
  $('#nw').onclick=()=>form();$('#lo').onclick=out;if(role==='employee'){$('#bulk').onclick=bulkForm;$('#bulkAffiliateLinks').onclick=bulkAffiliateForm;}
- app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(P.find(p=>p.id===b.dataset.e)));
- app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete product?'))return;const {error}=await sb.from('products').delete().eq('id',b.dataset.d).eq('owner_id',uid);if(error)return msg(error.message,1);await admin();});
+ app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(staffProducts.find(p=>p.id===b.dataset.e)));
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete product?'))return;const {error}=await sb.from('products').delete().eq('id',b.dataset.d).eq('created_by',uid);if(error)return msg(error.message,1);await admin();});
 }
-async function vmActivity(){const {data,error}=await sb.rpc('vm_activity_summary');if(error)return msg(error.message,1);$('#ed').innerHTML=`<h2>Staff activity</h2><div class="tw"><table><tr><th>User</th><th>Role</th><th>Added</th><th>Edited</th><th>Deleted</th></tr>${data.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.role)}</td><td>${esc(r.added)}</td><td>${esc(r.edited)}</td><td>${esc(r.deleted)}</td></tr>`).join('')}</table></div>`;}
+async function vmActivity(){
+ const host=$('#ed');host.innerHTML=`<div class="form"><h2>Staff activity</h2><label>Period<select id="vmPeriod"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><div id="vmReport"></div><div id="vmHistory"></div></div>`;
+ const period=host.querySelector('#vmPeriod'), report=host.querySelector('#vmReport'), history=host.querySelector('#vmHistory');
+ let version=0;
+ async function refresh(){const v=++version;report.textContent='Loading…';const {data,error}=await sb.rpc('vm_activity_summary',{p_period:period.value});if(v!==version)return;if(error){report.textContent=error.message;return;}report.innerHTML=`<div class="tw"><table><tr><th>User ID</th><th>Added</th><th>Edited</th><th>Deleted</th><th>Links</th><th>Total</th></tr>${(data||[]).map(r=>`<tr><td>${esc(r.user_id||'System')}</td><td>${esc(r.products_added)}</td><td>${esc(r.products_edited)}</td><td>${esc(r.products_deleted)}</td><td>${esc(r.links_generated)}</td><td>${esc(r.total_activities)}</td></tr>`).join('')}</table></div>`;}
+ period.onchange=refresh;await refresh();const {data,error}=await sb.from('vm_activity').select('*').order('created_at',{ascending:false}).limit(100);if(error){history.textContent=error.message;return;}history.innerHTML=`<h3>Latest 100 activities</h3><div class="tw"><table><tr><th>Date</th><th>User ID</th><th>Action</th><th>Product</th></tr>${(data||[]).map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))}</td><td>${esc(r.user_id||'System')}</td><td>${esc(r.action)}</td><td>${esc(r.product_name||'')}</td></tr>`).join('')}</table></div>`;
+}
 
 async function out(){await sb.auth.signOut();session=null;ready=false;P=[];location.hash='#/'}
 function catForm(){$('#ed').innerHTML=`<form class="form" id="cf"><h3>New category</h3><div class="two"><label>Department<input name="d" list="dl" required></label><label>Subcategory<input name="n" required></label></div><datalist id="dl">${[...new Set(C.map(c=>c.department))].map(d=>`<option>${esc(d)}`).join('')}</datalist><label><span><input type="checkbox" name="v"> Keep visible when empty</span></label><button class="btn">Save category</button></form>`;
