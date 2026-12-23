@@ -4640,11 +4640,11 @@ function smartBulkDrafts(results) {
     const panel = document.createElement('form');
     panel.className = 'form'; panel.noValidate=true;
     panel.innerHTML = `<h2>Smart Bulk Product Addition</h2>
-    <p>Affiliate links are already filled. Enter verified product details and save as hidden drafts.</p>
+    <p>Affiliate links are already filled. Enter verified product details and save and publish directly, or save as drafts.</p>
     <label>Common subcategory<select data-category required><option value="">Select subcategory</option>${C.map((c,i)=>`<option value="${i}">${esc(c.name)} — ${esc(c.department)}</option>`).join('')}</select></label>
     <label>Common retailer<input data-retailer required></label>
     <label><span><input type="checkbox" data-track-all> Enable Automatic Price &amp; Stock Tracking for all eligible Myntra products</span></label><small>Tracking checks only; automatic public price updates remain disabled pending provider approval.</small><div data-rows></div><p data-status role="status"></p>
-    <button class="btn alt" type="submit">Save All Products</button><button class="chip" type="button" data-close>Close</button>`;
+    <button class="btn alt" type="submit">Save &amp; Publish All</button><button class="chip" type="button" data-draft-all>Save All Drafts</button><button class="chip" type="button" data-close>Close</button>`;
     const get = k => panel.querySelector('[data-'+k+']');
     const https = value => {try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
     const hosts = results.map(r=>{try{return new URL(r.retailer_url).hostname.replace(/^www\./,'');}catch{return '';}});
@@ -4652,7 +4652,7 @@ function smartBulkDrafts(results) {
     const rows = results.map((r,i)=>{
         const box=document.createElement('fieldset'); box.style.cssText='border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px;min-width:0';
         box.innerHTML=`<legend>Product ${i+1}</legend><p style="overflow-wrap:anywhere"><a target="_blank" rel="noopener noreferrer" href="${esc(r.retailer_url)}">Open original product</a><br>${esc(r.affiliate_url)}</p>
-        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 2 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-track ${hosts[i]==='myntra.com'?'':'disabled'}> Enable Automatic Price &amp; Stock Tracking (Myntra only)</span></label><label><span><input type="checkbox" data-skip> Skip this product</span></label><button type="button" class="btn" data-save>Save Product</button><p data-row-status role="status"></p>`;
+        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 2 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-track ${hosts[i]==='myntra.com'?'':'disabled'}> Enable Automatic Price &amp; Stock Tracking (Myntra only)</span></label><label><span><input type="checkbox" data-skip> Skip this product</span></label><button type="button" class="btn" data-save>Save &amp; Publish</button><button type="button" class="chip" data-draft>Save Draft</button><p data-row-status role="status"></p>`;
         const field=k=>box.querySelector('[data-'+k+']');
         const discount=()=>{const p=Number(field('price').value),m=Number(field('mrp').value);field('discount').textContent=p>0&&m>=p?Math.round(100*(m-p)/m)+'% discount':'';};
         field('price').oninput=field('mrp').oninput=discount;
@@ -4674,7 +4674,7 @@ function smartBulkDrafts(results) {
     get('track-all').onchange=()=>{for(const {field} of rows){if(!field('track').disabled)field('track').checked=get('track-all').checked;}};
     $('#ed').replaceChildren(panel); panel.scrollIntoView({block:'start'});
     let busy=false;
-    async function saveRow(row){
+    async function saveRow(row,publish){
       const {r,field,box,id}=row;
       if(row.saved||field('skip').checked)return;
       const status=field('row-status');
@@ -4688,18 +4688,19 @@ function smartBulkDrafts(results) {
         const trackingEnabled=field('track').checked&&hosts[rows.indexOf(row)]==='myntra.com';
         if(trackingEnabled&&(retailer.toLowerCase()!=='myntra'||!/^\/(?:.*\/)?\d+\/buy\/?$/.test(new URL(r.retailer_url).pathname)))throw Error('Invalid Myntra tracking URL.');
         status.textContent='Saving…';
-        const existing=await sb.from('products').select('id').eq('id',id).maybeSingle();if(existing.error)throw existing.error;
+        const existing=await sb.from('products').select('id,published').eq('id',id).maybeSingle();if(existing.error)throw existing.error;
         if(!existing.data){
           let image='';if(file){if(row.uploadFile!==file){const bucket=sb.storage.from('product-images');const path=`${id}-${Date.now()}.${file.type.split('/')[1]}`;const up=await bucket.upload(path,file);if(up.error)throw up.error;row.uploadFile=file;row.uploadUrl=bucket.getPublicUrl(path).data.publicUrl;}image=row.uploadUrl;}
-          const product={id,name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image,description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:trackingEnabled,stock_status:'unknown'};
+          const product={id,name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image,description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:publish,tracking_enabled:trackingEnabled,stock_status:'unknown'};
           const {error}=await sb.from('products').insert(product);if(error)throw error;P.unshift(product);
-        }
-        row.saved=true;box.style.borderColor='green';status.textContent='Saved successfully';
-      }catch(e){box.style.borderColor='red';status.textContent='Failed: '+(e.message||'Unknown error');}
+        } else if(existing.data.published!==publish){const {error}=await sb.from('products').update({published:publish}).eq('id',id).select('id').single();if(error)throw error;} 
+        row.saved=true;row.published=publish;box.style.borderColor='green';status.textContent=publish?'Saved & published':'Draft saved';
+      }catch(e){box.style.borderColor='red';status.textContent='Failed: '+(e.code==='23505'?'Duplicate product — already exists':e.message||'Unknown error');}
     }
-    async function run(selected){if(busy)return;busy=true;const controls=[...panel.querySelectorAll('input,select,button')].filter(e=>!e.disabled);controls.forEach(e=>e.disabled=true);try{for(const row of selected)await saveRow(row);}finally{controls.forEach(e=>e.disabled=false);for(const row of rows)if(row.saved)row.box.disabled=true;busy=false;get('status').textContent=`${rows.filter(r=>r.saved).length} of ${rows.length} saved. Unsaved rows can be corrected and retried.`;}}
-    rows.forEach(row=>row.field('save').onclick=()=>run([row]));
-    panel.onsubmit=e=>{e.preventDefault();run(rows);};
+    async function run(selected,publish){if(busy)return;busy=true;const controls=[...panel.querySelectorAll('input,select,button')].filter(e=>!e.disabled);controls.forEach(e=>e.disabled=true);try{for(const row of selected)await saveRow(row,publish);}finally{controls.forEach(e=>e.disabled=false);for(const row of rows)if(row.saved)row.box.disabled=true;busy=false;get('status').textContent=`${rows.filter(r=>r.saved&&r.published).length} published, ${rows.filter(r=>r.saved&&!r.published).length} drafts saved, ${rows.filter(r=>!r.saved&&!r.field('skip').checked).length} unsaved. Correct or skip failed rows and retry.`;}}
+    rows.forEach(row=>{row.field('save').onclick=()=>run([row],true);row.field('draft').onclick=()=>run([row],false);});
+    get('draft-all').onclick=()=>run(rows,false);
+    panel.onsubmit=e=>{e.preventDefault();run(rows,true);};
     get('close').onclick=async()=>{if(busy)return;panel.remove();await load();await admin();};
 }
 
@@ -6504,8 +6505,9 @@ const msg=(t,e)=>{$('#msg').innerHTML=`<p class="${e?'err':'ok'}">${esc(t)}</p>`
 
 async function staffPortal(role){
  const uid=session.user.id;let q=sb.from('products').select('*').order('created_at',{ascending:false});if(role==='retailer')q=q.eq('created_by',uid);const {data,error}=await q;if(error){app.textContent=error.message;return;}
- const staffProducts=data;app.innerHTML=`<section><h2>${role==='employee'?'Employee':'Business retailer'} dashboard</h2><div class="toolbar"><button class="btn" id="nw">Add product</button>${role==='employee'?'<button class="btn" id="bulk">Bulk CSV</button><button class="btn" id="bulkAffiliateLinks">Bulk Affiliate Links</button>':''}<button class="btn" id="lo">Log out</button></div><div id="msg"></div><div id="ed"></div><div class="tw"><table><tr><th>Product</th><th>Actions</th></tr>${staffProducts.map(p=>`<tr><td>${esc(p.name)}</td><td><button class="chip" data-e="${esc(p.id)}">Edit</button>${role==='retailer'?`<button class="chip" data-d="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')}</table></div></section>`;
+ const staffProducts=data;app.innerHTML=`<section><h2>${role==='employee'?'Employee':'Business retailer'} dashboard</h2><div class="toolbar"><button class="btn" id="nw">Add product</button>${role==='employee'?'<button class="btn" id="bulk">Bulk CSV</button><button class="btn" id="bulkAffiliateLinks">Bulk Affiliate Links</button>':''}<button class="btn" id="lo">Log out</button></div><div id="msg"></div><div id="ed"></div><div class="tw"><table><tr><th>Product</th><th>Status</th><th>Actions</th></tr>${staffProducts.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.published?'Published':'Draft'}</td><td><button class="chip" data-publish="${esc(p.id)}">${p.published?'Hide':'Publish'}</button><button class="chip" data-e="${esc(p.id)}">Edit</button>${role==='retailer'?`<button class="chip" data-d="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')}</table></div></section>`;
  $('#nw').onclick=()=>form();$('#lo').onclick=out;if(role==='employee'){$('#bulk').onclick=bulkForm;$('#bulkAffiliateLinks').onclick=bulkAffiliateForm;}
+ app.querySelectorAll('[data-publish]').forEach(b=>b.onclick=async()=>{const p=staffProducts.find(p=>p.id===b.dataset.publish);if(!p)return;b.disabled=true;const {error}=await sb.from('products').update({published:!p.published}).eq('id',p.id).select('id').single();if(error){b.disabled=false;return msg(error.code==='23505'?'Duplicate product — already exists':error.message,1);}await load();await admin();});
  app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(staffProducts.find(p=>p.id===b.dataset.e)));
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete product?'))return;const {error}=await sb.from('products').delete().eq('id',b.dataset.d).eq('created_by',uid);if(error)return msg(error.message,1);await admin();});
 }
