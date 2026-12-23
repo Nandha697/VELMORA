@@ -4638,13 +4638,13 @@ async function isAdmin(){
 function smartBulkDrafts(results) {
     if (!results.length) return;
     const panel = document.createElement('form');
-    panel.className = 'form';
+    panel.className = 'form'; panel.noValidate=true;
     panel.innerHTML = `<h2>Smart Bulk Product Addition</h2>
     <p>Affiliate links are already filled. Enter verified product details and save as hidden drafts.</p>
     <label>Common subcategory<select data-category required><option value="">Select subcategory</option>${C.map((c,i)=>`<option value="${i}">${esc(c.name)} — ${esc(c.department)}</option>`).join('')}</select></label>
     <label>Common retailer<input data-retailer required></label>
     <label><span><input type="checkbox" data-track-all> Enable Automatic Price &amp; Stock Tracking for all eligible Myntra products</span></label><small>Tracking checks only; automatic public price updates remain disabled pending provider approval.</small><div data-rows></div><p data-status role="status"></p>
-    <button class="btn alt" type="submit">Save All as Drafts</button><button class="chip" type="button" data-close>Close</button>`;
+    <button class="btn alt" type="submit">Save All Products</button><button class="chip" type="button" data-close>Close</button>`;
     const get = k => panel.querySelector('[data-'+k+']');
     const https = value => {try {const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
     const hosts = results.map(r=>{try{return new URL(r.retailer_url).hostname.replace(/^www\./,'');}catch{return '';}});
@@ -4652,7 +4652,7 @@ function smartBulkDrafts(results) {
     const rows = results.map((r,i)=>{
         const box=document.createElement('fieldset'); box.style.cssText='border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px;min-width:0';
         box.innerHTML=`<legend>Product ${i+1}</legend><p style="overflow-wrap:anywhere"><a target="_blank" rel="noopener noreferrer" href="${esc(r.retailer_url)}">Open original product</a><br>${esc(r.affiliate_url)}</p>
-        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 3 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-track ${hosts[i]==='myntra.com'?'':'disabled'}> Enable Automatic Price &amp; Stock Tracking (Myntra only)</span></label><label><span><input type="checkbox" data-skip> Skip this product</span></label>`;
+        <label>Product name<input data-name required maxlength="500"></label><div class="two"><label>Selling price (₹)<input data-price type="number" min="0.01" step="0.01" required></label><label>MRP (optional)<input data-mrp type="number" min="0.01" step="0.01"></label></div><p data-discount></p><label>Choose product image (optional, max 2 MB)<input data-image type="file" accept="image/jpeg,image/png,image/webp"></label><img data-preview hidden alt="Selected product image" style="width:120px;height:120px;object-fit:contain;border-radius:10px"><button type="button" class="chip" data-remove-image>Remove image</button><label><span><input type="checkbox" data-track ${hosts[i]==='myntra.com'?'':'disabled'}> Enable Automatic Price &amp; Stock Tracking (Myntra only)</span></label><label><span><input type="checkbox" data-skip> Skip this product</span></label><button type="button" class="btn" data-save>Save Product</button><p data-row-status role="status"></p>`;
         const field=k=>box.querySelector('[data-'+k+']');
         const discount=()=>{const p=Number(field('price').value),m=Number(field('mrp').value);field('discount').textContent=p>0&&m>=p?Math.round(100*(m-p)/m)+'% discount':'';};
         field('price').oninput=field('mrp').oninput=discount;
@@ -4661,53 +4661,47 @@ function smartBulkDrafts(results) {
         field('image').onchange=()=>{
             clearPreview();
             const file=field('image').files[0];
-            if(!file)return;
-            if(!allowedTypes.includes(file.type)||file.size>3e6||!file.size){field('image').value='';get('status').textContent='Choose a JPG, PNG or WebP image up to 3 MB.';return;}
+            field('row-status').textContent=file?`Image: ${(file.size/1e6).toFixed(2)} MB`:''; box.style.borderColor=''; if(!file)return;
+            if(!allowedTypes.includes(file.type)||file.size>2e6||!file.size){field('row-status').textContent+=' — Invalid image; maximum 2 MB.';box.style.borderColor='red';return;}
             const reader=new FileReader();
             reader.onload=()=>{if(field('image').files[0]===file){field('preview').src=reader.result;field('preview').hidden=false;}};
             reader.readAsDataURL(file);
         };
-        field('remove-image').onclick=()=>{field('image').value='';clearPreview();};
+        field('remove-image').onclick=()=>{field('image').value='';clearPreview();field('row-status').textContent='';box.style.borderColor='';};
         field('skip').onchange=()=>{for(const k of ['name','price','mrp','image','remove-image'])field(k).disabled=field('skip').checked;field('track').disabled=field('skip').checked||hosts[i]!=='myntra.com';};
-        get('rows').append(box);return {r,field};
+        get('rows').append(box);return {r,field,box,id:'product-'+crypto.randomUUID(),saved:false};
     });
     get('track-all').onchange=()=>{for(const {field} of rows){if(!field('track').disabled)field('track').checked=get('track-all').checked;}};
     $('#ed').replaceChildren(panel); panel.scrollIntoView({block:'start'});
     get('close').onclick=()=>panel.remove();
-    panel.onsubmit=async e=>{
-        e.preventDefault(); const status=get('status'); const c=C[Number(get('category').value)]; const retailer=get('retailer').value.trim();
-        if(!get('category').value||!c||!retailer){status.textContent='Select a subcategory and retailer.';return;}
-        const seen=new Set(P.map(p=>p.affiliate_url).filter(Boolean)); const products=[]; const files=[];
-        for(const {r,field} of rows){
-            if(field('skip').checked)continue;
-            const name=field('name').value.trim(),price=Number(field('price').value),mrp=field('mrp').value?Number(field('mrp').value):null,file=field('image').files[0];
-            if(!name||!Number.isFinite(price)||price<=0||(mrp!==null&&(!Number.isFinite(mrp)||mrp<price))||(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>3e6||!file.size))||!https(r.retailer_url)||!https(r.affiliate_url)||!okUrl(r.affiliate_url)){status.textContent='Invalid product details: '+(name||'unnamed product');return;}
-            if(seen.has(r.affiliate_url)){status.textContent='Duplicate affiliate link: '+name+'. Skip this row.';return;} seen.add(r.affiliate_url);
-            const trackingEnabled=field('track').checked && !field('track').disabled;
-            if(trackingEnabled && (retailer.toLowerCase()!=='myntra' || !/^\/(?:.*\/)?\d+\/buy\/?$/.test(new URL(r.retailer_url).pathname))){status.textContent='Tracking requires retailer Myntra and a valid original Myntra product URL: '+name;return;}
-            products.push({id:'product-'+crypto.randomUUID(),name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image:'',description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:trackingEnabled,stock_status:'unknown'}); files.push(file);
+    let busy=false;
+    async function saveRow(row){
+      const {r,field,box,id}=row;
+      if(row.saved||field('skip').checked)return;
+      const status=field('row-status');
+      try{
+        const c=C[Number(get('category').value)],retailer=get('retailer').value.trim();
+        const name=field('name').value.trim(),price=Number(field('price').value),mrp=field('mrp').value?Number(field('mrp').value):null,file=field('image').files[0];
+        if(!get('category').value||!c||!retailer||!name||!Number.isFinite(price)||price<=0||(mrp!==null&&(!Number.isFinite(mrp)||mrp<price)))throw Error('Check category, retailer, name and prices.');
+        if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>2e6||!file.size))throw Error(`Invalid image (${(file.size/1e6).toFixed(2)} MB); maximum 2 MB.`);
+        if(!https(r.retailer_url)||!https(r.affiliate_url)||!okUrl(r.affiliate_url))throw Error('Invalid affiliate or retailer link.');
+        if(P.some(p=>p.affiliate_url===r.affiliate_url&&p.id!==id))throw Error('Duplicate affiliate link.');
+        const trackingEnabled=field('track').checked&&hosts[rows.indexOf(row)]==='myntra.com';
+        if(trackingEnabled&&(retailer.toLowerCase()!=='myntra'||!/^\/(?:.*\/)?\d+\/buy\/?$/.test(new URL(r.retailer_url).pathname)))throw Error('Invalid Myntra tracking URL.');
+        status.textContent='Saving…';
+        const existing=await sb.from('products').select('id').eq('id',id).maybeSingle();if(existing.error)throw existing.error;
+        if(!existing.data){
+          let image='';if(file){if(row.uploadFile!==file){const bucket=sb.storage.from('product-images');const path=`${id}-${Date.now()}.${file.type.split('/')[1]}`;const up=await bucket.upload(path,file);if(up.error)throw up.error;row.uploadFile=file;row.uploadUrl=bucket.getPublicUrl(path).data.publicUrl;}image=row.uploadUrl;}
+          const product={id,name,category:c.department,subcategory:c.name,subcategories:[c.name],price,original_price:mrp,price_type:'fixed',currency:'INR',retailer,image,description:'',affiliate_url:r.affiliate_url,retailer_url:r.retailer_url,last_verified:null,featured:false,published:false,tracking_enabled:trackingEnabled,stock_status:'unknown'};
+          const {error}=await sb.from('products').insert(product);if(error)throw error;P.unshift(product);
         }
-        if(!products.length){status.textContent='No products selected.';return;}
-        if(!confirm(`Save ${products.length} products as hidden drafts?`))return;
-        const controls=[...panel.querySelectorAll('input,select,button')].filter(el=>!el.disabled); controls.forEach(el=>el.disabled=true);status.textContent='Saving drafts…';
-        try{
-            for(let i=0;i<products.length;i++){
-                const file=files[i]; if(!file)continue;
-                status.textContent=`Uploading image ${i+1} of ${products.length}…`;
-                const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
-                const path=`${products[i].id}-${Date.now()}.${ext}`;
-                const bucket=sb.storage.from('product-images');
-                const up=await bucket.upload(path,file);
-                if(up.error)throw up.error;
-                products[i].image=bucket.getPublicUrl(path).data.publicUrl;
-            }
-            status.textContent='Saving drafts…';
-            const {error}=await sb.from('products').insert(products);if(error)throw error;
-        }
-        catch(err){status.textContent=err.code==='23505'?'Duplicate product detected. No rows saved. Skip existing products and retry.':'Save failed: '+(err.message?.includes('Unexpected token')?'Storage or server returned an unexpected response. Check Network status and retry.':(err.message||'Unknown error'));controls.forEach(el=>el.disabled=false);return;}
-        status.textContent=`${products.length} drafts saved. Do not submit again.`;
-        try{await load();await admin();msg(`${products.length} drafts saved. Verify before publishing.`);}catch{status.textContent+=' Refresh the admin page to view them.';}
-    };
+        row.saved=true;box.style.borderColor='green';status.textContent='Saved successfully';
+      }catch(e){box.style.borderColor='red';status.textContent='Failed: '+(e.message||'Unknown error');}
+    }
+    async function run(selected){if(busy)return;busy=true;const controls=[...panel.querySelectorAll('input,select,button')].filter(e=>!e.disabled);controls.forEach(e=>e.disabled=true);try{for(const row of selected)await saveRow(row);}finally{controls.forEach(e=>e.disabled=false);for(const row of rows)if(row.saved)row.box.disabled=true;busy=false;get('status').textContent=`${rows.filter(r=>r.saved).length} of ${rows.length} saved. Unsaved rows can be corrected and retried.`;}}
+    rows.forEach(row=>row.field('save').onclick=()=>run([row]));
+    panel.onsubmit=e=>{e.preventDefault();run(rows);};
+    get('close').onclick=async()=>{if(busy)return;panel.remove();await load();await admin();};
 }
 
 function smartImportForm() {
@@ -5973,9 +5967,9 @@ async function analyticsDashboard() {
 
     }
 }async function admin(){setTitle('Admin');
- if(!session){app.innerHTML=`<form class="form" id="lf" style="max-width:380px;margin:30px auto"><h2>Admin login</h2><label>Email<input name="e" type="email" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn">Log in</button><p class="err" id="le"></p></form>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {data,error}=await sb.auth.signInWithPassword({email:f.e.value,password:f.p.value});if(error)return $('#le').textContent=error.message;session=data.session;route()};return}
- if(!await isAdmin()){app.innerHTML=`<div class="note err">This account is not an administrator.</div><button class="btn" id="lo">Log out</button>`;$('#lo').onclick=out;return}
+ if(!session){app.innerHTML=`<form class="form" id="lf" style="max-width:380px;margin:30px auto"><h2>Staff / Admin login</h2><label>Email<input name="e" type="email" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><button class="btn">Log in</button><p class="err" id="le"></p></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {data,error}=await sb.auth.signInWithPassword({email:f.e.value,password:f.p.value});if(error)return $('#le').textContent=error.message;session=data.session;ready=false;route()};return}
+ if(!await isAdmin()){const {data:role,error}=await sb.rpc('vm_role');if(!error&&['employee','retailer'].includes(role))return staffPortal(role);app.innerHTML=`<div class="note err">This account is not an administrator.</div><button class="btn" id="lo">Log out</button>`;$('#lo').onclick=out;return}
  app.innerHTML=`<section><div class="toolbar"><h2 style="margin:0;flex:1">Admin dashboard</h2><button class="btn alt" id="nw">Add product</button><button class="btn alt" id="smartImport">⚡ Smart Product Import</button><button type="button" class="btn alt" id="bulkAffiliateLinks">⚡ Bulk Affiliate Links</button>
 <button class="btn alt" id="festivalSettings"
     onclick="openFestivalSettings()"
@@ -5998,7 +5992,7 @@ style="background:#16803c;color:white;">
     style="background:#2563eb;color:white;">
     📤 Export CSV
 </button>
-<button class="btn ghost" id="nc">Add category</button><button class="btn" id="lo">Log out</button></div><div id="msg"></div>
+<button class="btn" id="vmActivity">Staff activity</button><button class="btn ghost" id="nc">Add category</button><button class="btn" id="lo">Log out</button></div><div id="msg"></div>
 
 <div class="toolbar">
 <button class="btn alt" id="bulkPublish"
@@ -6075,7 +6069,7 @@ color:#ffffff;border:none;">
 </button>
 
 <button class="chip" data-e="${esc(p.id)}">Edit</button> <button class="chip" data-d="${esc(p.id)}">Delete</button></td></tr>`).join('')}</table></div></section>`;
- $('#lo').onclick=out;$('#nw').onclick=()=>form();$('#smartImport').onclick=()=>{form();$('#importProductBtn').scrollIntoView({block:'center'});};$('#nc').onclick=catForm;
+ $('#vmActivity').onclick=vmActivity;$('#lo').onclick=out;$('#nw').onclick=()=>form();$('#smartImport').onclick=()=>{form();$('#importProductBtn').scrollIntoView({block:'center'});};$('#nc').onclick=catForm;
                        $('#bulk').onclick = bulkForm;
 $('#bulkAffiliateLinks').onclick = bulkAffiliateForm;
                        $('#analytics').onclick = analyticsDashboard;
@@ -6508,7 +6502,17 @@ window.open(telegramUrl, '_blank', 'noopener,noreferrer');
 app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(P.find(p=>p.id===b.dataset.e)));
  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this product permanently?'))return;const {error}=await sb.from('products').delete().eq('id',b.dataset.d);if(error)return msg(error.message,1);await load();admin();msg('Product deleted.')})}
 const msg=(t,e)=>{$('#msg').innerHTML=`<p class="${e?'err':'ok'}">${esc(t)}</p>`};
-async function out(){await sb.auth.signOut();session=null;location.hash='#/'}
+
+async function staffPortal(role){
+ const uid=session.user.id;let q=sb.from('products').select('*').order('created_at',{ascending:false});if(role==='retailer')q=q.eq('owner_id',uid);const {data,error}=await q;if(error){app.textContent=error.message;return;}
+ P=data;app.innerHTML=`<section><h2>${role==='employee'?'Employee':'Business retailer'} dashboard</h2><div class="toolbar"><button class="btn" id="nw">Add product</button>${role==='employee'?'<button class="btn" id="bulk">Bulk CSV</button><button class="btn" id="bulkAffiliateLinks">Bulk Affiliate Links</button>':''}<button class="btn" id="lo">Log out</button></div><div id="msg"></div><div id="ed"></div><div class="tw"><table><tr><th>Product</th><th>Actions</th></tr>${P.map(p=>`<tr><td>${esc(p.name)}</td><td><button class="chip" data-e="${esc(p.id)}">Edit</button>${role==='retailer'?`<button class="chip" data-d="${esc(p.id)}">Delete</button>`:''}</td></tr>`).join('')}</table></div></section>`;
+ $('#nw').onclick=()=>form();$('#lo').onclick=out;if(role==='employee'){$('#bulk').onclick=bulkForm;$('#bulkAffiliateLinks').onclick=bulkAffiliateForm;}
+ app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>form(P.find(p=>p.id===b.dataset.e)));
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete product?'))return;const {error}=await sb.from('products').delete().eq('id',b.dataset.d).eq('owner_id',uid);if(error)return msg(error.message,1);await admin();});
+}
+async function vmActivity(){const {data,error}=await sb.rpc('vm_activity_summary');if(error)return msg(error.message,1);$('#ed').innerHTML=`<h2>Staff activity</h2><div class="tw"><table><tr><th>User</th><th>Role</th><th>Added</th><th>Edited</th><th>Deleted</th></tr>${data.map(r=>`<tr><td>${esc(r.email)}</td><td>${esc(r.role)}</td><td>${esc(r.added)}</td><td>${esc(r.edited)}</td><td>${esc(r.deleted)}</td></tr>`).join('')}</table></div>`;}
+
+async function out(){await sb.auth.signOut();session=null;ready=false;P=[];location.hash='#/'}
 function catForm(){$('#ed').innerHTML=`<form class="form" id="cf"><h3>New category</h3><div class="two"><label>Department<input name="d" list="dl" required></label><label>Subcategory<input name="n" required></label></div><datalist id="dl">${[...new Set(C.map(c=>c.department))].map(d=>`<option>${esc(d)}`).join('')}</datalist><label><span><input type="checkbox" name="v"> Keep visible when empty</span></label><button class="btn">Save category</button></form>`;
  $('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await sb.from('categories').insert({department:f.d.value.trim(),name:f.n.value.trim(),always_visible:f.v.checked});if(error)return msg(error.message,1);await load();admin();msg('Category added.')}}
 function form(p) {
@@ -6922,7 +6926,7 @@ async function route(){
  const oldLd=document.getElementById('product-jsonld');if(oldLd)oldLd.remove();
  if(!ready){app.innerHTML='<div class="spin" role="status" aria-label="Loading"></div>';if(!await load())return}
  $('#nav').classList.remove('show');$('#dm').classList.remove('open');window.scrollTo(0,0);
- const [,a,b]=location.hash.split('/');const l=pub();
+ const [,a,b]=location.hash.split('/');if(a!=='admin'&&session){if(!await load())return;}const l=pub();
  if(query.trim()&&a!=='admin'&&a!=='p')return search();
  if(!a)return home();
  if(a==='admin')return admin();
