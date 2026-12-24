@@ -2563,7 +2563,7 @@ async function load() {
 
   const [a, b] = await Promise.all([
     sb.from('products').select('*').order('created_at', { ascending: false }),
-    sb.from('categories').select('*').order('sort').order('name')
+    sb.from('categories').select('*').order('sort').order('name').order('department')
   ]);
 
   if (a.error || b.error) {
@@ -4260,8 +4260,7 @@ function publicSubcategories() {
     });
 
    return [...m.values()]
-    .filter(c => c.n > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter(c => c.n > 0 || C.some(row => row.name === c.name && row.always_visible));
 }
 
 function subcategoryLink(name) {
@@ -5992,7 +5991,7 @@ style="background:#16803c;color:white;">
     style="background:#2563eb;color:white;">
     📤 Export CSV
 </button>
-<button class="btn" id="vmActivity">Staff activity</button><button class="btn ghost" id="nc">Add category</button><button class="btn" id="lo">Log out</button></div><div id="msg"></div>
+<button class="btn" id="vmActivity">Staff activity</button><button class="btn ghost" id="nc">Manage subcategories</button><button class="btn" id="lo">Log out</button></div><div id="msg"></div>
 
 <div class="toolbar">
 <button class="btn alt" id="bulkPublish"
@@ -6520,8 +6519,93 @@ async function vmActivity(){
 }
 
 async function out(){await sb.auth.signOut();session=null;ready=false;P=[];location.hash='#/'}
-function catForm(){$('#ed').innerHTML=`<form class="form" id="cf"><h3>New category</h3><div class="two"><label>Department<input name="d" list="dl" required></label><label>Subcategory<input name="n" required></label></div><datalist id="dl">${[...new Set(C.map(c=>c.department))].map(d=>`<option>${esc(d)}`).join('')}</datalist><label><span><input type="checkbox" name="v"> Keep visible when empty</span></label><button class="btn">Save category</button></form>`;
- $('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target;const {error}=await sb.from('categories').insert({department:f.d.value.trim(),name:f.n.value.trim(),always_visible:f.v.checked});if(error)return msg(error.message,1);await load();admin();msg('Category added.')}}
+function catForm(){
+ const dialog=document.createElement('dialog');
+ dialog.id='vmCats';
+ dialog.setAttribute('aria-labelledby','vmCatsTitle');
+ document.body.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ let busy=false, filter='';
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ const linked=c=>P.filter(p=>p.category===c.department&&(p.subcategory===c.name||getSubcategories(p).includes(c.name))).length;
+ function render(edit=null,notice=''){
+ dialog.innerHTML=`<style>
+ #vmCats{width:min(760px,94vw);border:0;border-radius:18px;padding:clamp(14px,3vw,28px);color:#201b37;max-height:90vh}
+ #vmCats::backdrop{background:#17122b88}
+ #vmCats .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #vmCats button{cursor:pointer;padding:9px 12px;background:#f2effc;color:#5221ab;border:0;border-radius:8px;font-weight:600}
+ #vmCats button:disabled{opacity:.38;cursor:default}
+ #vmCats .danger{color:#ab2338;background:#fff0f2}
+ #vmCats .primary{background:#622bc8;color:white}
+ #vmCats input:not([type=checkbox]){width:100%;padding:10px;border:1px solid #dcd7ea;border-radius:8px;background:white;color:#201b37}
+ #vmCats label{font-size:13px}
+ #vmCats form{background:#f7f6fc;border-radius:12px;padding:14px;margin:14px 0}
+ #vmCats fieldset{border:0;padding:0;margin:0;min-width:0}
+ #vmCats .rows{max-height:42vh;overflow:auto}
+ #vmCats .row{border-bottom:1px solid #eeeaf5;padding:12px 0}
+ #vmCats small{display:block;color:#69657b}
+ </style>
+ <div class="line"><h2 id="vmCatsTitle" style="flex:1;margin:0">Manage subcategories</h2><button data-close>Close</button></div>
+ <fieldset><form><div class="line">
+ <label style="flex:1 1 160px">Department<input name="dept" required list="vmDepartments" value="${esc(edit?.department)}" ${edit?'readonly':''}></label>
+ <datalist id="vmDepartments">${[...new Set(C.map(c=>c.department))].map(d=>`<option value="${esc(d)}"></option>`).join('')}</datalist>
+ <label style="flex:1 1 160px">Subcategory<input name="titleText" required value="${esc(edit?.name)}" placeholder="e.g. Watches"></label></div>
+ <div class="line" style="margin-top:12px"><label style="flex:1"><input style="width:auto" type="checkbox" name="keep" ${edit?.always_visible?'checked':''}> Show when empty</label>
+ ${edit?'<button type="button" data-cancel>Cancel</button>':''}<button class="primary">${edit?'Save changes':'Add subcategory'}</button></div></form>
+ <div role="status" style="margin:8px 0"></div>
+ <input type="search" aria-label="Find subcategory or department" placeholder="Find subcategory or department" value="${esc(filter)}">
+ <small style="margin:8px 0">Use the arrows to change menu order. Matching names across departments share one menu link.</small>
+ <div class="rows"></div></fieldset>`;
+ const q=s=>dialog.querySelector(s),form=q('form'),rows=q('.rows'),status=q('[role=status]');
+ status.textContent=notice;
+ q('[data-close]').onclick=()=>{if(!busy)dialog.close()};
+ if(edit){q('[data-cancel]').onclick=()=>render();form.elements.titleText.select()}
+ async function save(action,c,name='',visible=false,pos=null){
+ if(busy)return;
+ const scroll=rows.scrollTop;
+ busy=true;q('fieldset').disabled=true;status.textContent='Saving…';
+ try{
+ const {error}=await sb.rpc('vm_manage_subcategory',{action_name:action,dept:c.department,old_name:c.name,new_name:name,visible,position_no:pos});
+ if(error)throw error;
+ if(!await load()){dialog.close();return}
+ await admin();
+ if(action==='add')filter='';
+ render(null,action==='delete'?'Subcategory deleted.':action==='move'?'Menu order saved.':'Subcategory saved.');
+ dialog.querySelector('.rows').scrollTop=action==='add'?999999:scroll;
+ }catch(e){status.style.color='#ac2037';status.textContent=e.code==='PGRST202'?'Run subcategories.sql in Supabase first.':e.message}
+ finally{busy=false;q('fieldset').disabled=false}
+ }
+ form.onsubmit=e=>{
+ e.preventDefault();
+ const f=form.elements,name=f.titleText.value.trim(),department=f.dept.value.trim();
+ if(!name||!department){status.textContent='Enter both fields.';return}
+ if(edit&&edit.name!==name&&!confirm('Rename “'+edit.name+'” to “'+name+'” for all linked products in '+department+'?'))return;
+ save(edit?'edit':'add',edit||{department,name:''},name,f.keep.checked);
+ };
+ function draw(){
+ rows.innerHTML=C.map((c,i)=>{
+ if(!(c.department+' '+c.name).toLowerCase().includes(filter.trim().toLowerCase()))return '';
+ const n=linked(c);
+ return `<div class="line row" data-index="${i}"><div style="flex:1 1 170px;overflow-wrap:anywhere"><strong>${i+1}. ${esc(c.name)}</strong><small>${esc(c.department)} · ${n} product${n===1?'':'s'}${c.always_visible?' · Always visible':''}</small></div>
+ <div class="line"><button data-act="up" aria-label="Move ${esc(c.name)} up" ${!i||filter||edit?'disabled':''}>↑</button><button data-act="down" aria-label="Move ${esc(c.name)} down" ${i===C.length-1||filter||edit?'disabled':''}>↓</button>
+ <button data-act="edit">Edit</button><button class="danger" data-act="delete" ${edit?'disabled':''}>Delete</button></div></div>`;
+ }).join('')||'<p>No subcategories found.</p>';
+ }
+ q('[type=search]').oninput=e=>{filter=e.target.value;draw()};
+ rows.onclick=e=>{
+ const act=e.target.dataset.act;if(!act)return;
+ const i=Number(e.target.closest('[data-index]').dataset.index),c=C[i];
+ if(act==='edit')return render(c);
+ if(act==='delete'){
+ if(linked(c)){status.textContent='Reassign the products in '+c.name+' before deleting it.';return}
+ if(confirm('Delete “'+c.name+'” from '+c.department+' permanently?'))save('delete',c);
+ }else save('move',c,'',false,act==='up'?i:i+2);
+ };
+ draw();
+ }
+ render();dialog.showModal();
+}
+
 function form(p) {
     const n = !p;
     p = p || {
@@ -6973,9 +7057,9 @@ function inrFmt(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
 function num(t){return parseFloat(String(t||'').replace(/[^\d.]/g,''))}
 function subnav(){var s=document.getElementById('vmSubnavLinks');if(!s||!dd)return;
  var h='<a class="hot" href="#/deals">Today\'s Deals</a><a class="hot" href="#/trending">Trending</a>';
- dd.querySelectorAll('a').forEach(function(a){h+='<a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>'});
+ dd.querySelectorAll('a').forEach(function(a){h+='<a href="'+a.getAttribute('href')+'">'+esc(a.textContent.trim())+'</a>'});
  s.innerHTML=h;
- var f=document.getElementById('vmFootSubs');if(f){var l='';[].slice.call(dd.querySelectorAll('a'),0,6).forEach(function(a){l+='<li><a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a></li>'});f.innerHTML=l||'<li>Browse from the menu</li>'}}
+ var f=document.getElementById('vmFootSubs');if(f){var l='';[].slice.call(dd.querySelectorAll('a'),0,6).forEach(function(a){l+='<li><a href="'+a.getAttribute('href')+'">'+esc(a.textContent.trim())+'</a></li>'});f.innerHTML=l||'<li>Browse from the menu</li>'}}
 function decorate(){
  document.querySelectorAll('.dept:not([data-vm])').forEach(function(d){d.setAttribute('data-vm','1');var s=document.createElement('span');s.className='vm-ic';s.setAttribute('aria-hidden','true');s.textContent=d.textContent.trim().charAt(0).toUpperCase();d.insertBefore(s,d.firstChild)});
  document.querySelectorAll('.dealora-card:not([data-vm])').forEach(function(c){c.setAttribute('data-vm','1');var p=c.querySelector('.dealora-price'),s=p&&p.querySelector('s');
